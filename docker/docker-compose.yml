@@ -1,3 +1,10 @@
+# ============================================================
+# TwinTech — Docker Compose
+# All secrets/values come from docker/.env (auto-loaded because
+# it sits next to this file). Run from this folder:
+#   docker compose up -d
+# ============================================================
+
 services:
 
   # ============================================================
@@ -19,26 +26,26 @@ services:
       composer install --ignore-platform-reqs &&
       php artisan serve
       --host=0.0.0.0
-      --port=3791
+      --port=${BACKEND_PORT}
       "
 
     volumes:
       - ../TwinTech_Backend:/var/www
 
     ports:
-      - "3791:3791"
+      - "${BACKEND_PORT}:${BACKEND_PORT}"
 
     environment:
-      APP_ENV: local
-      APP_DEBUG: "true"
-      APP_URL: http://localhost:3791
+      APP_ENV: ${APP_ENV}
+      APP_DEBUG: "${APP_DEBUG}"
+      APP_URL: ${APP_URL}
 
       DB_CONNECTION: pgsql
       DB_HOST: postgres
       DB_PORT: 5432
-      DB_DATABASE: twintech
-      DB_USERNAME: postgres
-      DB_PASSWORD: twintech2brother
+      DB_DATABASE: ${POSTGRES_DB}
+      DB_USERNAME: ${POSTGRES_USER}
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
 
     depends_on:
       postgres:
@@ -65,9 +72,9 @@ services:
     command: >
       sh -c "
       bun install &&
-      bun run dev
+      bun run dev --
       --host 0.0.0.0
-      --port 3000
+      --port ${FRONTEND_PORT}
       "
 
     volumes:
@@ -75,10 +82,10 @@ services:
       - frontend_node_modules:/app/node_modules
 
     ports:
-      - "3000:3000"
+      - "${FRONTEND_PORT}:${FRONTEND_PORT}"
 
     environment:
-      VITE_API_URL: http://localhost:3791/api
+      VITE_API_URL: ${VITE_API_URL}
 
     depends_on:
       - backend
@@ -98,12 +105,12 @@ services:
     restart: unless-stopped
 
     environment:
-      POSTGRES_DB: twintech
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: twintech2brother
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
 
     ports:
-      - "5433:5432"
+      - "${POSTGRES_HOST_PORT}:5432"
 
     volumes:
       - postgres_data:/var/lib/postgresql/data
@@ -113,7 +120,7 @@ services:
       test:
         [
           "CMD-SHELL",
-          "pg_isready -U postgres -d twintech"
+          "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"
         ]
       interval: 5s
       timeout: 5s
@@ -134,18 +141,14 @@ services:
     restart: unless-stopped
 
     environment:
-      PGADMIN_DEFAULT_EMAIL: admin@twintech.com
-      PGADMIN_DEFAULT_PASSWORD: admin123
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_DEFAULT_EMAIL}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_DEFAULT_PASSWORD}
 
     ports:
-      - "5080:80"
+      - "${PGADMIN_PORT}:80"
 
     depends_on:
-      postgres:
-        condition: service_healthy
-
-    volumes:
-      - pgadmin_data:/var/lib/pgadmin
+      - postgres
 
     networks:
       - twintech
@@ -157,9 +160,6 @@ services:
 volumes:
 
   postgres_data:
-    driver: local
-
-  pgadmin_data:
     driver: local
 
   frontend_node_modules:

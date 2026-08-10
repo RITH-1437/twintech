@@ -26,6 +26,7 @@ A modern full-stack computer inventory, repair, and asset management platform bu
 TwinTech/
 ├── docker/                  # Docker setup
 │   ├── docker-compose.yml
+│   ├── .env.example         # copy to .env (ports, DB & pgAdmin credentials)
 │   ├── backend/Dockerfile
 │   ├── frontend/Dockerfile
 │   └── postgres/init/       # *.sql here auto-runs on first DB start
@@ -45,14 +46,19 @@ cd twintech
 ### 2. Environment
 
 ```sh
+# Docker env (ports, DB/pgAdmin credentials) — used by docker-compose.yml
+cp docker/.env.example docker/.env
+
+# Laravel env (backend container)
 cp TwinTech_Backend/.env.example TwinTech_Backend/.env
-# fill DB_PASSWORD=twintech2brother in .env (must match docker-compose.yml)
+# set DB_PASSWORD in TwinTech_Backend/.env to the same value as POSTGRES_PASSWORD in docker/.env
 ```
 
 ### 3. Start all services
 
 ```sh
-docker compose -f docker/docker-compose.yml up -d
+cd docker
+docker compose up -d
 ```
 
 ### 4. Services & ports
@@ -66,21 +72,25 @@ docker compose -f docker/docker-compose.yml up -d
 
 ### 5. Useful commands
 
+> Run all commands from the `docker/` folder (where `.env` lives), so compose loads the variables automatically.
+
 ```sh
+cd docker
+
 # stop services
-docker compose -f docker/docker-compose.yml down
+docker compose down
 
 # stop + delete database volume
-docker compose -f docker/docker-compose.yml down -v
+docker compose down -v
 
 # view logs
-docker compose -f docker/docker-compose.yml logs -f backend
+docker compose logs -f backend
 
 # run artisan inside backend container
-docker compose -f docker/docker-compose.yml exec backend php artisan <command>
+docker compose exec backend php artisan <command>
 
 # generate APP_KEY (first time)
-docker compose -f docker/docker-compose.yml exec backend php artisan key:generate
+docker compose exec backend php artisan key:generate
 ```
 
 > Database schema: `TwinTech_Backend/ERD.sql`. Copy it into `docker/postgres/init/` to auto-load on first start, or run it manually via pgAdmin.
