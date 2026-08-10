@@ -1,0 +1,175 @@
+services:
+
+  # ============================================================
+  # Laravel Backend
+  # ============================================================
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+
+    container_name: twintech-backend
+
+    restart: unless-stopped
+
+    working_dir: /var/www
+
+    command: >
+      sh -c "
+      composer install --ignore-platform-reqs &&
+      php artisan serve
+      --host=0.0.0.0
+      --port=3791
+      "
+
+    volumes:
+      - ../TwinTech_Backend:/var/www
+
+    ports:
+      - "3791:3791"
+
+    environment:
+      APP_ENV: local
+      APP_DEBUG: "true"
+      APP_URL: http://localhost:3791
+
+      DB_CONNECTION: pgsql
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_DATABASE: twintech
+      DB_USERNAME: postgres
+      DB_PASSWORD: twintech2brother
+
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+    networks:
+      - twintech
+
+
+  # ============================================================
+  # React / Vite Frontend
+  # ============================================================
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+
+    container_name: twintech-frontend
+
+    restart: unless-stopped
+
+    working_dir: /app
+
+    command: >
+      sh -c "
+      bun install &&
+      bun run dev
+      --host 0.0.0.0
+      --port 3000
+      "
+
+    volumes:
+      - ../TwinTech_Frontend:/app
+      - frontend_node_modules:/app/node_modules
+
+    ports:
+      - "3000:3000"
+
+    environment:
+      VITE_API_URL: http://localhost:3791/api
+
+    depends_on:
+      - backend
+
+    networks:
+      - twintech
+
+
+  # ============================================================
+  # PostgreSQL Database
+  # ============================================================
+  postgres:
+    image: postgres:17
+
+    container_name: twintech-postgres
+
+    restart: unless-stopped
+
+    environment:
+      POSTGRES_DB: twintech
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: twintech2brother
+
+    ports:
+      - "5433:5432"
+
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./postgres/init:/docker-entrypoint-initdb.d
+
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U postgres -d twintech"
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+    networks:
+      - twintech
+
+
+  # ============================================================
+  # pgAdmin
+  # ============================================================
+  pgadmin:
+    image: dpage/pgadmin4:latest
+
+    container_name: twintech-pgadmin
+
+    restart: unless-stopped
+
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@twintech.com
+      PGADMIN_DEFAULT_PASSWORD: admin123
+
+    ports:
+      - "5080:80"
+
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+
+    networks:
+      - twintech
+
+
+# ==============================================================
+# Volumes
+# ==============================================================
+volumes:
+
+  postgres_data:
+    driver: local
+
+  pgadmin_data:
+    driver: local
+
+  frontend_node_modules:
+    driver: local
+
+
+# ==============================================================
+# Network
+# ==============================================================
+networks:
+
+  twintech:
+    driver: bridge
