@@ -1,9 +1,4 @@
-# ============================================================
-# TwinTech — Docker Compose
-# All secrets/values come from docker/.env (auto-loaded because
-# it sits next to this file). Run from this folder:
-#   docker compose up -d
-# ============================================================
+
 
 services:
 
