@@ -1,0 +1,13 @@
+{
+  "Servers": {
+    "1": {
+      "Name": "TwinTech PostgreSQL",
+      "Group": "TwinTech",
+      "Host": "postgres",
+      "Port": 5432,
+      "MaintenanceDB": "twintech",
+      "Username": "postgres",
+      "SSLMode": "prefer"
+    }
+  }
+}

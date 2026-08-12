@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\UserRole as UserRoleEnum;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -12,6 +13,7 @@ class UserRole extends Model
     use HasFactory, HasUuids;
 
     public const CREATED_AT = 'created_at';
+
     public const UPDATED_AT = null;
 
     protected $fillable = [
@@ -20,6 +22,7 @@ class UserRole extends Model
     ];
 
     protected $casts = [
+        'role' => UserRoleEnum::class,
         'created_at' => 'datetime',
     ];
 

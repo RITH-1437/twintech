@@ -139,11 +139,22 @@ services:
       PGADMIN_DEFAULT_EMAIL: ${PGADMIN_DEFAULT_EMAIL}
       PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_DEFAULT_PASSWORD}
 
+      PGADMIN_SERVER_JSON_FILE: /pgadmin4/servers.json
+      PGADMIN_REPLACE_SERVERS_ON_STARTUP: "True"
+
+      PGPASS_FILE: /pgadmin4/pgpass
+
     ports:
       - "${PGADMIN_PORT}:80"
 
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+      - ./postgres/servers.json:/pgadmin4/servers.json:ro
+      - ./postgres/pgpass:/pgadmin4/pgpass:ro
+
     depends_on:
-      - postgres
+      postgres:
+        condition: service_healthy
 
     networks:
       - twintech
@@ -158,6 +169,9 @@ volumes:
     driver: local
 
   frontend_node_modules:
+    driver: local
+
+  pgadmin_data:
     driver: local
 
 

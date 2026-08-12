@@ -2,3 +2,6 @@
 .env
 .env.*
 !.env.example
+
+# pgAdmin password file (contains credentials)
+postgres/pgpass
