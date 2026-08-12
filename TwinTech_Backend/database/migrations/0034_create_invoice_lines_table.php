@@ -2,7 +2,6 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
@@ -10,8 +9,8 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('invoice_lines', function (Blueprint $table) {
-            $table->uuid('id')->primary()->default(DB::raw('gen_random_uuid()'));
-            $table->foreignUuid('invoice_id')->constrained('invoices')->cascadeOnDelete();
+            $table->id();
+            $table->foreignId('invoice_id')->constrained('invoices')->cascadeOnDelete();
             $table->text('description');
             $table->integer('qty')->default(1);
             $table->decimal('unit_price', 12, 2)->default(0);

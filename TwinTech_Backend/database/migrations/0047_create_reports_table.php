@@ -10,13 +10,13 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('reports', function (Blueprint $table) {
-            $table->uuid('id')->primary()->default(DB::raw('gen_random_uuid()'));
+            $table->id();
             $table->text('report_code')->unique();
             $table->text('name');
             $table->text('scope')->nullable();
             $table->text('period')->nullable();
             $table->text('file_url')->nullable();
-            $table->foreignUuid('requested_by')->nullable()->constrained('profiles')->nullOnDelete();
+            $table->foreignId('requested_by')->nullable()->constrained('profiles')->nullOnDelete();
             $table->timestampTz('created_at')->useCurrent();
             $table->timestampTz('updated_at')->useCurrent();
         });

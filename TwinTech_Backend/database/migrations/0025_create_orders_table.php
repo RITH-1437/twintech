@@ -10,10 +10,10 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('orders', function (Blueprint $table) {
-            $table->uuid('id')->primary()->default(DB::raw('gen_random_uuid()'));
+            $table->id();
             $table->text('order_number')->unique();
-            $table->foreignUuid('customer_id')->constrained('customers')->restrictOnDelete();
-            $table->foreignUuid('store_id')->nullable()->constrained('stores')->nullOnDelete();
+            $table->foreignId('customer_id')->constrained('customers')->restrictOnDelete();
+            $table->foreignId('store_id')->nullable()->constrained('stores')->nullOnDelete();
             $table->decimal('subtotal', 12, 2)->default(0);
             $table->decimal('discount_total', 12, 2)->default(0);
             $table->decimal('tax_total', 12, 2)->default(0);
@@ -27,7 +27,7 @@ return new class extends Migration
         });
 
         DB::statement("ALTER TABLE orders ADD COLUMN status order_status NOT NULL DEFAULT 'pending'");
-        DB::statement("ALTER TABLE orders ADD COLUMN payment_method payment_method");
+        DB::statement('ALTER TABLE orders ADD COLUMN payment_method payment_method');
     }
 
     public function down(): void

@@ -10,10 +10,10 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('categories', function (Blueprint $table) {
-            $table->uuid('id')->primary()->default(DB::raw('gen_random_uuid()'));
+            $table->id();
             $table->text('slug')->unique();
             $table->text('name');
-            $table->uuid('parent_id')->nullable();
+            $table->unsignedBigInteger('parent_id')->nullable();
             $table->text('icon')->nullable();
             $table->integer('sort_order')->default(0);
             $table->timestampTz('created_at')->useCurrent();

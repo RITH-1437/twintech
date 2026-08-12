@@ -9,7 +9,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('profiles', function (Blueprint $table) {
-            $table->foreignUuid('id')->primary()->constrained('users')->cascadeOnDelete();
+            $table->foreignId('id')->primary()->constrained('users')->cascadeOnDelete();
             $table->text('full_name')->nullable();
             $table->text('email')->nullable()->unique();
             $table->text('phone')->nullable();

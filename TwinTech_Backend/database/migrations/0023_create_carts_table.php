@@ -10,8 +10,8 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('carts', function (Blueprint $table) {
-            $table->uuid('id')->primary()->default(DB::raw('gen_random_uuid()'));
-            $table->foreignUuid('customer_id')->constrained('customers')->cascadeOnDelete();
+            $table->id();
+            $table->foreignId('customer_id')->constrained('customers')->cascadeOnDelete();
             $table->timestampTz('created_at')->useCurrent();
             $table->timestampTz('updated_at')->useCurrent();
         });

@@ -17,7 +17,7 @@ class UserRepository extends BaseRepository implements UserRepositoryContract
         return $this->model->newQuery()->where('email', $email)->first();
     }
 
-    public function findWithProfileAndRoles(string $id): ?User
+    public function findWithProfileAndRoles(int $id): ?User
     {
         return $this->model->newQuery()
             ->with(['profile', 'roles'])

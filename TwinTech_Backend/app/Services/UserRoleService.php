@@ -27,14 +27,14 @@ class UserRoleService extends BaseService
         return $this->repository->paginate($perPage, ['*'], ['user']);
     }
 
-    public function rolesOfUser(string $userId): Collection
+    public function rolesOfUser(int $userId): Collection
     {
         $this->ensureUserExists($userId);
 
         return $this->repository->findByUserId($userId);
     }
 
-    public function assign(string $userId, AssignRoleRequestDTO $dto): UserRole
+    public function assign(int $userId, AssignRoleRequestDTO $dto): UserRole
     {
         $this->ensureUserExists($userId);
 
@@ -50,7 +50,7 @@ class UserRoleService extends BaseService
         ]);
     }
 
-    public function remove(string $id): void
+    public function remove(int $id): void
     {
         $deleted = $this->repository->delete($id);
 
@@ -64,7 +64,7 @@ class UserRoleService extends BaseService
         return UserRoleEnum::values();
     }
 
-    protected function ensureUserExists(string $userId): void
+    protected function ensureUserExists(int $userId): void
     {
         if ($this->userRepository->find($userId) === null) {
             throw new NotFoundException('User not found');

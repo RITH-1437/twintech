@@ -2,13 +2,13 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use App\Casts\PostgresArrayCast;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class Plan extends Model
 {
-    use HasFactory, HasUuids;
+    use HasFactory;
 
     protected $fillable = [
         'name',
@@ -21,7 +21,7 @@ class Plan extends Model
 
     protected $casts = [
         'price_monthly' => 'decimal:2',
-        'features' => 'array',
+        'features' => PostgresArrayCast::class,
         'is_featured' => 'boolean',
         'sort_order' => 'integer',
         'created_at' => 'datetime',

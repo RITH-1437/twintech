@@ -10,10 +10,10 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('purchase_orders', function (Blueprint $table) {
-            $table->uuid('id')->primary()->default(DB::raw('gen_random_uuid()'));
+            $table->id();
             $table->text('po_number')->unique();
-            $table->foreignUuid('supplier_id')->constrained('suppliers')->restrictOnDelete();
-            $table->foreignUuid('raised_by')->nullable()->constrained('employees')->nullOnDelete();
+            $table->foreignId('supplier_id')->constrained('suppliers')->restrictOnDelete();
+            $table->foreignId('raised_by')->nullable()->constrained('employees')->nullOnDelete();
             $table->timestampTz('raised_at')->useCurrent();
             $table->date('eta')->nullable();
             $table->decimal('total', 14, 2)->default(0);

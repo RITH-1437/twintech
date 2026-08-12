@@ -10,9 +10,9 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('purchase_order_lines', function (Blueprint $table) {
-            $table->uuid('id')->primary()->default(DB::raw('gen_random_uuid()'));
-            $table->foreignUuid('purchase_order_id')->constrained('purchase_orders')->cascadeOnDelete();
-            $table->foreignUuid('product_id')->constrained('products')->restrictOnDelete();
+            $table->id();
+            $table->foreignId('purchase_order_id')->constrained('purchase_orders')->cascadeOnDelete();
+            $table->foreignId('product_id')->constrained('products')->restrictOnDelete();
             $table->integer('qty');
             $table->decimal('unit_cost', 12, 2)->default(0);
             $table->integer('qty_received')->default(0);

@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Collection;
 
 interface UserRoleRepositoryContract extends BaseRepositoryContract
 {
-    public function findByUserId(string $userId): Collection;
+    public function findByUserId(int $userId): Collection;
 
-    public function findRoleForUser(string $userId, string $role): ?UserRole;
+    public function findRoleForUser(int $userId, string $role): ?UserRole;
 }

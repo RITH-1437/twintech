@@ -13,14 +13,14 @@ class UserRoleRepository extends BaseRepository implements UserRoleRepositoryCon
         return UserRole::class;
     }
 
-    public function findByUserId(string $userId): Collection
+    public function findByUserId(int $userId): Collection
     {
         return $this->model->newQuery()
             ->where('user_id', $userId)
             ->get();
     }
 
-    public function findRoleForUser(string $userId, string $role): ?UserRole
+    public function findRoleForUser(int $userId, string $role): ?UserRole
     {
         return $this->model->newQuery()
             ->where('user_id', $userId)

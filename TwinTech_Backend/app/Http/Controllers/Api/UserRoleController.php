@@ -49,7 +49,7 @@ class UserRoleController extends ApiController
         tags: ['User Roles'],
         security: [['bearerAuth' => []]],
         parameters: [
-            new OA\Parameter(name: 'userId', in: 'path', required: true, schema: new OA\Schema(type: 'string', format: 'uuid'), example: '550e8400-e29b-41d4-a716-446655440000'),
+            new OA\Parameter(name: 'userId', in: 'path', required: true, schema: new OA\Schema(type: 'integer'), example: 1),
         ],
         responses: [
             new OA\Response(response: 200, description: 'User roles retrieved successfully', content: new OA\JsonContent(type: 'array', items: new OA\Items(ref: '#/components/schemas/UserRole'))),
@@ -58,7 +58,7 @@ class UserRoleController extends ApiController
             new OA\Response(response: 404, description: 'User not found'),
         ],
     )]
-    public function rolesOfUser(string $userId): JsonResponse
+    public function rolesOfUser(int $userId): JsonResponse
     {
         $roles = $this->userRoleService->rolesOfUser($userId);
 
@@ -73,7 +73,7 @@ class UserRoleController extends ApiController
         tags: ['User Roles'],
         security: [['bearerAuth' => []]],
         parameters: [
-            new OA\Parameter(name: 'userId', in: 'path', required: true, schema: new OA\Schema(type: 'string', format: 'uuid'), example: '550e8400-e29b-41d4-a716-446655440000'),
+            new OA\Parameter(name: 'userId', in: 'path', required: true, schema: new OA\Schema(type: 'integer'), example: 1),
         ],
         requestBody: new OA\RequestBody(
             required: true,
@@ -92,7 +92,7 @@ class UserRoleController extends ApiController
             new OA\Response(response: 422, description: 'Validation failed'),
         ],
     )]
-    public function assign(string $userId, AssignRoleRequest $request): JsonResponse
+    public function assign(int $userId, AssignRoleRequest $request): JsonResponse
     {
         $userRole = $this->userRoleService->assign($userId, AssignRoleRequestDTO::fromRequest($request));
 
@@ -105,7 +105,7 @@ class UserRoleController extends ApiController
         tags: ['User Roles'],
         security: [['bearerAuth' => []]],
         parameters: [
-            new OA\Parameter(name: 'id', in: 'path', required: true, schema: new OA\Schema(type: 'string', format: 'uuid'), example: '550e8400-e29b-41d4-a716-446655440000'),
+            new OA\Parameter(name: 'id', in: 'path', required: true, schema: new OA\Schema(type: 'integer'), example: 1),
         ],
         responses: [
             new OA\Response(response: 204, description: 'Role removed successfully'),
@@ -114,7 +114,7 @@ class UserRoleController extends ApiController
             new OA\Response(response: 404, description: 'User role not found'),
         ],
     )]
-    public function destroy(string $id): JsonResponse
+    public function destroy(int $id): JsonResponse
     {
         $this->userRoleService->remove($id);
 

@@ -2,14 +2,13 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class BlogPost extends Model
 {
-    use HasFactory, HasUuids;
+    use HasFactory;
 
     protected $fillable = [
         'slug',
@@ -44,7 +43,7 @@ class BlogPost extends Model
     public function scopePublished($query)
     {
         return $query->whereNotNull('published_at')
-                     ->where('published_at', '<=', now());
+            ->where('published_at', '<=', now());
     }
 
     public function scopeDraft($query)
@@ -60,8 +59,8 @@ class BlogPost extends Model
     public function scopeRecent($query, int $limit = 10)
     {
         return $query->published()
-                     ->orderBy('published_at', 'desc')
-                     ->limit($limit);
+            ->orderBy('published_at', 'desc')
+            ->limit($limit);
     }
 
     /**
@@ -69,7 +68,7 @@ class BlogPost extends Model
      */
     public function isPublished(): bool
     {
-        return !is_null($this->published_at) && $this->published_at->isPast();
+        return ! is_null($this->published_at) && $this->published_at->isPast();
     }
 
     public function isDraft(): bool
@@ -79,7 +78,7 @@ class BlogPost extends Model
 
     public function publish(): void
     {
-        if (!$this->published_at) {
+        if (! $this->published_at) {
             $this->update(['published_at' => now()]);
         }
     }

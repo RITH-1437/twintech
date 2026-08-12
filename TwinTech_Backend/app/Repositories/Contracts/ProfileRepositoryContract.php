@@ -6,5 +6,5 @@ use App\Models\Profile;
 
 interface ProfileRepositoryContract extends BaseRepositoryContract
 {
-    public function findByUserId(string $userId): ?Profile;
+    public function findByUserId(int $userId): ?Profile;
 }

@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -10,7 +9,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Invoice extends Model
 {
-    use HasFactory, HasUuids;
+    use HasFactory;
 
     protected $fillable = [
         'invoice_number',
@@ -71,8 +70,8 @@ class Invoice extends Model
     public function scopeOverdue($query)
     {
         return $query->where('status', 'pending')
-                     ->whereNotNull('due_at')
-                     ->where('due_at', '<', now());
+            ->whereNotNull('due_at')
+            ->where('due_at', '<', now());
     }
 
     /**
@@ -80,8 +79,8 @@ class Invoice extends Model
      */
     public function isOverdue(): bool
     {
-        return $this->status === 'pending' 
-               && $this->due_at 
+        return $this->status === 'pending'
+               && $this->due_at
                && $this->due_at->isPast();
     }
 

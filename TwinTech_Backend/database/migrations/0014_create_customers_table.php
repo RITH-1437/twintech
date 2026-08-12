@@ -10,8 +10,8 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('customers', function (Blueprint $table) {
-            $table->uuid('id')->primary()->default(DB::raw('gen_random_uuid()'));
-            $table->foreignUuid('profile_id')->nullable()->constrained('profiles')->nullOnDelete();
+            $table->id();
+            $table->foreignId('profile_id')->nullable()->constrained('profiles')->nullOnDelete();
             $table->text('customer_code')->unique();
             $table->text('company')->nullable();
             $table->jsonb('default_address')->nullable();

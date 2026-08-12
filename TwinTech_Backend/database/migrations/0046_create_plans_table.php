@@ -10,7 +10,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('plans', function (Blueprint $table) {
-            $table->uuid('id')->primary()->default(DB::raw('gen_random_uuid()'));
+            $table->id();
             $table->text('name');
             $table->decimal('price_monthly', 12, 2)->default(0);
             $table->text('tagline')->nullable();
@@ -20,7 +20,7 @@ return new class extends Migration
             $table->timestampTz('updated_at')->useCurrent();
         });
 
-        DB::statement("ALTER TABLE plans ADD COLUMN features text[]");
+        DB::statement('ALTER TABLE plans ADD COLUMN features text[]');
     }
 
     public function down(): void

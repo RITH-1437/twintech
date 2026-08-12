@@ -2,14 +2,14 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use App\Casts\PostgresArrayCast;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Store extends Model
 {
-    use HasFactory, HasUuids;
+    use HasFactory;
 
     protected $fillable = [
         'name',
@@ -25,7 +25,7 @@ class Store extends Model
 
     protected $casts = [
         'hours' => 'array',
-        'services' => 'array',
+        'services' => PostgresArrayCast::class,
         'lat' => 'decimal:6',
         'lng' => 'decimal:6',
         'is_active' => 'boolean',

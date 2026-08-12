@@ -8,7 +8,7 @@ use OpenApi\Attributes as OA;
     schema: 'ProfileResponse',
     description: 'Profile response',
     properties: [
-        new OA\Property(property: 'id', type: 'string', format: 'uuid'),
+        new OA\Property(property: 'id', type: 'integer'),
         new OA\Property(property: 'full_name', type: 'string'),
         new OA\Property(property: 'email', type: 'string', format: 'email'),
         new OA\Property(property: 'phone', type: 'string', nullable: true),

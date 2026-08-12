@@ -10,7 +10,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('coupons', function (Blueprint $table) {
-            $table->uuid('id')->primary()->default(DB::raw('gen_random_uuid()'));
+            $table->id();
             $table->text('code')->unique();
             $table->decimal('value', 12, 2);
             $table->integer('usage_cap')->nullable();
@@ -20,7 +20,7 @@ return new class extends Migration
             $table->timestampTz('updated_at')->useCurrent();
         });
 
-        DB::statement("ALTER TABLE coupons ADD COLUMN discount_type coupon_discount NOT NULL");
+        DB::statement('ALTER TABLE coupons ADD COLUMN discount_type coupon_discount NOT NULL');
         DB::statement("ALTER TABLE coupons ADD COLUMN status coupon_status NOT NULL DEFAULT 'active'");
     }
 

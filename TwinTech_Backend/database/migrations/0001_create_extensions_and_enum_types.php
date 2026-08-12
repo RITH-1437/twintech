@@ -10,34 +10,40 @@ return new class extends Migration
         DB::statement('create extension if not exists pgcrypto');
         DB::statement('create extension if not exists pg_trgm');
 
-        DB::statement("create type app_role as enum ('owner','manager','technician','cashier','customer')");
-        DB::statement("create type order_status as enum ('pending','paid','fulfilled','refunded','cancelled')");
-        DB::statement("create type payment_method as enum ('payway_card','khqr','aba_deeplink','bakong','card','cash')");
-        DB::statement("create type payment_status as enum ('pending','settled','refunded','failed')");
-        DB::statement("create type repair_status as enum ('received','diagnosing','awaiting_parts','in_repair','quality_check','ready','completed','cancelled')");
-        DB::statement("create type priority_level as enum ('low','normal','high','urgent')");
-        DB::statement("create type claim_status as enum ('processing','approved','rejected','completed','expired')");
-        DB::statement("create type stock_state as enum ('in_stock','sold','rma','scrapped')");
-        DB::statement("create type ticket_channel as enum ('email','phone','chat','portal')");
-        DB::statement("create type customer_tier as enum ('retail','business','enterprise')");
-        DB::statement("create type employee_status as enum ('active','on_leave','inactive')");
-        DB::statement("create type severity_level as enum ('info','warning','error')");
-        DB::statement("create type review_status as enum ('pending','approved','rejected')");
-        DB::statement("create type movement_reason as enum ('purchase','sale','return','repair_part','adjustment','transfer')");
-        DB::statement("create type supplier_status as enum ('active','on_leave','inactive')");
-        DB::statement("create type po_status as enum ('pending','approved','processing','completed','cancelled')");
-        DB::statement("create type cart_status as enum ('open','checked_out','abandoned')");
-        DB::statement("create type coupon_discount as enum ('percent','fixed')");
-        DB::statement("create type coupon_status as enum ('active','expired')");
-        DB::statement("create type invoice_status as enum ('paid','pending','refunded','void')");
-        DB::statement("create type batch_status as enum ('pending','settled','failed')");
-        DB::statement("create type webhook_event as enum ('transaction.settled','transaction.pending','transaction.refunded','transaction.failed')");
-        DB::statement("create type webhook_status as enum ('processing','completed','failed')");
-        DB::statement("create type appointment_status as enum ('pending','approved','processing','completed','cancelled')");
-        DB::statement("create type ticket_status as enum ('open','processing','approved','completed','closed')");
-        DB::statement("create type notification_type as enum ('info','success','warning','danger')");
-        DB::statement("create type report_status as enum ('pending','processing','completed','failed')");
-        DB::statement("create type report_format as enum ('pdf','xlsx','csv')");
+        $types = [
+            'app_role' => "'owner','manager','technician','cashier','customer'",
+            'order_status' => "'pending','paid','fulfilled','refunded','cancelled'",
+            'payment_method' => "'payway_card','khqr','aba_deeplink','bakong','card','cash'",
+            'payment_status' => "'pending','settled','refunded','failed'",
+            'repair_status' => "'received','diagnosing','awaiting_parts','in_repair','quality_check','ready','completed','cancelled'",
+            'priority_level' => "'low','normal','high','urgent'",
+            'claim_status' => "'processing','approved','rejected','completed','expired'",
+            'stock_state' => "'in_stock','sold','rma','scrapped'",
+            'ticket_channel' => "'email','phone','chat','portal'",
+            'customer_tier' => "'retail','business','enterprise'",
+            'employee_status' => "'active','on_leave','inactive'",
+            'severity_level' => "'info','warning','error'",
+            'review_status' => "'pending','approved','rejected'",
+            'movement_reason' => "'purchase','sale','return','repair_part','adjustment','transfer'",
+            'supplier_status' => "'active','on_leave','inactive'",
+            'po_status' => "'pending','approved','processing','completed','cancelled'",
+            'cart_status' => "'open','checked_out','abandoned'",
+            'coupon_discount' => "'percent','fixed'",
+            'coupon_status' => "'active','expired'",
+            'invoice_status' => "'paid','pending','refunded','void'",
+            'batch_status' => "'pending','settled','failed'",
+            'webhook_event' => "'transaction.settled','transaction.pending','transaction.refunded','transaction.failed'",
+            'webhook_status' => "'processing','completed','failed'",
+            'appointment_status' => "'pending','approved','processing','completed','cancelled'",
+            'ticket_status' => "'open','processing','approved','completed','closed'",
+            'notification_type' => "'info','success','warning','danger'",
+            'report_status' => "'pending','processing','completed','failed'",
+            'report_format' => "'pdf','xlsx','csv'",
+        ];
+
+        foreach ($types as $name => $values) {
+            DB::statement("DO \$\$ BEGIN CREATE TYPE {$name} AS ENUM ({$values}); EXCEPTION WHEN duplicate_object THEN NULL; END \$\$;");
+        }
     }
 
     public function down(): void

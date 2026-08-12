@@ -10,12 +10,12 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('notifications', function (Blueprint $table) {
-            $table->uuid('id')->primary()->default(DB::raw('gen_random_uuid()'));
-            $table->foreignUuid('user_id')->constrained('profiles')->cascadeOnDelete();
+            $table->id();
+            $table->foreignId('user_id')->constrained('profiles')->cascadeOnDelete();
             $table->text('title');
             $table->text('body')->nullable();
             $table->text('entity_type')->nullable();
-            $table->uuid('entity_id')->nullable();
+            $table->unsignedBigInteger('entity_id')->nullable();
             $table->timestampTz('read_at')->nullable();
             $table->timestampTz('created_at')->useCurrent();
         });

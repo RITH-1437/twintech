@@ -10,11 +10,11 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('stock_units', function (Blueprint $table) {
-            $table->uuid('id')->primary()->default(DB::raw('gen_random_uuid()'));
-            $table->foreignUuid('inventory_item_id')->constrained('inventory_items')->cascadeOnDelete();
+            $table->id();
+            $table->foreignId('inventory_item_id')->constrained('inventory_items')->cascadeOnDelete();
             $table->text('serial')->unique();
-            $table->uuid('purchase_order_line_id')->nullable();
-            $table->uuid('sold_order_item_id')->nullable();
+            $table->unsignedBigInteger('purchase_order_line_id')->nullable();
+            $table->unsignedBigInteger('sold_order_item_id')->nullable();
             $table->integer('warranty_months')->nullable();
             $table->timestampTz('created_at')->useCurrent();
             $table->timestampTz('updated_at')->useCurrent();

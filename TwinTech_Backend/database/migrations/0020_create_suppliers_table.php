@@ -10,7 +10,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('suppliers', function (Blueprint $table) {
-            $table->uuid('id')->primary()->default(DB::raw('gen_random_uuid()'));
+            $table->id();
             $table->text('code')->unique();
             $table->text('name');
             $table->text('contact_email')->nullable();

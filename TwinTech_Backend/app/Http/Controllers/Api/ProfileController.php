@@ -39,7 +39,7 @@ class ProfileController extends ApiController
         tags: ['Profiles'],
         security: [['bearerAuth' => []]],
         parameters: [
-            new OA\Parameter(name: 'id', in: 'path', required: true, schema: new OA\Schema(type: 'string', format: 'uuid'), example: '550e8400-e29b-41d4-a716-446655440000'),
+            new OA\Parameter(name: 'id', in: 'path', required: true, schema: new OA\Schema(type: 'integer'), example: 1),
         ],
         responses: [
             new OA\Response(response: 200, description: 'Profile retrieved successfully', content: new OA\JsonContent(ref: '#/components/schemas/ProfileResponse')),
@@ -48,7 +48,7 @@ class ProfileController extends ApiController
             new OA\Response(response: 404, description: 'Profile not found'),
         ],
     )]
-    public function show(string $id): JsonResponse
+    public function show(int $id): JsonResponse
     {
         $profile = $this->profileService->show($id);
 
@@ -83,7 +83,7 @@ class ProfileController extends ApiController
         tags: ['Profiles'],
         security: [['bearerAuth' => []]],
         parameters: [
-            new OA\Parameter(name: 'id', in: 'path', required: true, schema: new OA\Schema(type: 'string', format: 'uuid'), example: '550e8400-e29b-41d4-a716-446655440000'),
+            new OA\Parameter(name: 'id', in: 'path', required: true, schema: new OA\Schema(type: 'integer'), example: 1),
         ],
         requestBody: new OA\RequestBody(
             required: true,
@@ -97,7 +97,7 @@ class ProfileController extends ApiController
             new OA\Response(response: 422, description: 'Validation failed'),
         ],
     )]
-    public function update(string $id, UpdateProfileRequest $request): JsonResponse
+    public function update(int $id, UpdateProfileRequest $request): JsonResponse
     {
         $profile = $this->profileService->update($id, UpdateProfileRequestDTO::fromRequest($request));
 

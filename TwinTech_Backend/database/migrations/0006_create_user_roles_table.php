@@ -10,12 +10,12 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('user_roles', function (Blueprint $table) {
-            $table->uuid('id')->primary()->default(DB::raw('gen_random_uuid()'));
-            $table->foreignUuid('user_id')->constrained('profiles')->cascadeOnDelete();
+            $table->id();
+            $table->foreignId('user_id')->constrained('profiles')->cascadeOnDelete();
             $table->timestampTz('created_at')->useCurrent();
         });
 
-        DB::statement("alter table public.user_roles add column role app_role not null");
+        DB::statement('alter table public.user_roles add column role app_role not null');
         DB::statement('alter table public.user_roles add constraint user_roles_user_id_role_unique unique (user_id, role)');
     }
 

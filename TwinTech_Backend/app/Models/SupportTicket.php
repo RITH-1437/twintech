@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -10,7 +9,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class SupportTicket extends Model
 {
-    use HasFactory, HasUuids;
+    use HasFactory;
 
     protected $fillable = [
         'ticket_code',
@@ -101,7 +100,7 @@ class SupportTicket extends Model
 
     public function markFirstResponse(): void
     {
-        if (!$this->first_response_at) {
+        if (! $this->first_response_at) {
             $this->update(['first_response_at' => now()]);
         }
     }

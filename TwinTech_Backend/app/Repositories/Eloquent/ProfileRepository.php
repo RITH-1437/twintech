@@ -12,7 +12,7 @@ class ProfileRepository extends BaseRepository implements ProfileRepositoryContr
         return Profile::class;
     }
 
-    public function findByUserId(string $userId): ?Profile
+    public function findByUserId(int $userId): ?Profile
     {
         return $this->model->newQuery()->find($userId);
     }

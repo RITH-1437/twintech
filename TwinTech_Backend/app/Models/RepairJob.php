@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -11,7 +10,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class RepairJob extends Model
 {
-    use HasFactory, HasUuids;
+    use HasFactory;
 
     protected $fillable = [
         'job_number',
@@ -120,8 +119,8 @@ class RepairJob extends Model
     public function scopeOverdue($query)
     {
         return $query->whereNotNull('due_at')
-                     ->where('due_at', '<', now())
-                     ->whereNotIn('status', ['completed', 'cancelled', 'picked_up']);
+            ->where('due_at', '<', now())
+            ->whereNotIn('status', ['completed', 'cancelled', 'picked_up']);
     }
 
     /**
@@ -129,9 +128,9 @@ class RepairJob extends Model
      */
     public function isOverdue(): bool
     {
-        return $this->due_at 
-               && $this->due_at->isPast() 
-               && !in_array($this->status, ['completed', 'cancelled', 'picked_up']);
+        return $this->due_at
+               && $this->due_at->isPast()
+               && ! in_array($this->status, ['completed', 'cancelled', 'picked_up']);
     }
 
     public function markAsCompleted(): void

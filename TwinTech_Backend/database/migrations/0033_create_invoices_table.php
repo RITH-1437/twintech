@@ -10,11 +10,11 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('invoices', function (Blueprint $table) {
-            $table->uuid('id')->primary()->default(DB::raw('gen_random_uuid()'));
+            $table->id();
             $table->text('invoice_number')->unique();
-            $table->foreignUuid('order_id')->nullable()->constrained('orders')->restrictOnDelete();
-            $table->uuid('repair_job_id')->nullable();
-            $table->foreignUuid('customer_id')->constrained('customers')->restrictOnDelete();
+            $table->foreignId('order_id')->nullable()->constrained('orders')->restrictOnDelete();
+            $table->unsignedBigInteger('repair_job_id')->nullable();
+            $table->foreignId('customer_id')->constrained('customers')->restrictOnDelete();
             $table->decimal('amount', 12, 2);
             $table->timestampTz('issued_at')->useCurrent();
             $table->timestampTz('due_at')->nullable();
@@ -24,7 +24,7 @@ return new class extends Migration
         });
 
         DB::statement("ALTER TABLE invoices ADD COLUMN status invoice_status NOT NULL DEFAULT 'pending'");
-        DB::statement("ALTER TABLE invoices ADD CONSTRAINT invoices_source_check CHECK (order_id IS NOT NULL OR repair_job_id IS NOT NULL)");
+        DB::statement('ALTER TABLE invoices ADD CONSTRAINT invoices_source_check CHECK (order_id IS NOT NULL OR repair_job_id IS NOT NULL)');
     }
 
     public function down(): void

@@ -27,7 +27,7 @@ class ProfileService extends BaseService
         return $this->repository->findOrFail($user->id);
     }
 
-    public function show(string $id): Profile
+    public function show(int $id): Profile
     {
         $profile = $this->repository->find($id);
 
@@ -45,7 +45,7 @@ class ProfileService extends BaseService
         return $this->update($user->id, $dto);
     }
 
-    public function update(string $id, UpdateProfileRequestDTO $dto): Profile
+    public function update(int $id, UpdateProfileRequestDTO $dto): Profile
     {
         $profile = $this->repository->update($id, $dto->toArray());
 

@@ -10,7 +10,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('stores', function (Blueprint $table) {
-            $table->uuid('id')->primary()->default(DB::raw('gen_random_uuid()'));
+            $table->id();
             $table->text('name');
             $table->text('address')->nullable();
             $table->text('city')->nullable();
@@ -23,7 +23,7 @@ return new class extends Migration
             $table->timestampTz('updated_at')->useCurrent();
         });
 
-        DB::statement("ALTER TABLE stores ADD COLUMN services text[]");
+        DB::statement('ALTER TABLE stores ADD COLUMN services text[]');
     }
 
     public function down(): void

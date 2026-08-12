@@ -10,7 +10,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('payway_batches', function (Blueprint $table) {
-            $table->uuid('id')->primary()->default(DB::raw('gen_random_uuid()'));
+            $table->id();
             $table->text('batch_code')->unique();
             $table->timestampTz('window_start');
             $table->timestampTz('window_end');
@@ -19,14 +19,14 @@ return new class extends Migration
             $table->decimal('fees', 12, 2)->default(0);
             $table->decimal('expected_payout', 14, 2)->default(0);
             $table->decimal('posted_payout', 14, 2)->default(0);
-            $table->foreignUuid('reconciled_by')->nullable()->constrained('employees')->nullOnDelete();
+            $table->foreignId('reconciled_by')->nullable()->constrained('employees')->nullOnDelete();
             $table->timestampTz('reconciled_at')->nullable();
             $table->timestampTz('created_at')->useCurrent();
             $table->timestampTz('updated_at')->useCurrent();
         });
 
         DB::statement("ALTER TABLE payway_batches ADD COLUMN status batch_status NOT NULL DEFAULT 'pending'");
-        DB::statement("ALTER TABLE payway_batches ADD COLUMN variance numeric(14,2) GENERATED ALWAYS AS (posted_payout - expected_payout) STORED");
+        DB::statement('ALTER TABLE payway_batches ADD COLUMN variance numeric(14,2) GENERATED ALWAYS AS (posted_payout - expected_payout) STORED');
     }
 
     public function down(): void

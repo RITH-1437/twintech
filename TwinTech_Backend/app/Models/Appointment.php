@@ -2,14 +2,13 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Appointment extends Model
 {
-    use HasFactory, HasUuids;
+    use HasFactory;
 
     protected $fillable = [
         'appointment_code',
@@ -78,7 +77,7 @@ class Appointment extends Model
     public function scopeUpcoming($query)
     {
         return $query->whereIn('status', ['pending', 'confirmed'])
-                     ->where('slot_at', '>', now());
+            ->where('slot_at', '>', now());
     }
 
     public function scopePast($query)

@@ -10,14 +10,14 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('warranty_claims', function (Blueprint $table) {
-            $table->uuid('id')->primary()->default(DB::raw('gen_random_uuid()'));
+            $table->id();
             $table->text('claim_code')->unique();
-            $table->foreignUuid('warranty_id')->constrained('warranties')->restrictOnDelete();
-            $table->foreignUuid('customer_id')->constrained('customers')->restrictOnDelete();
+            $table->foreignId('warranty_id')->constrained('warranties')->restrictOnDelete();
+            $table->foreignId('customer_id')->constrained('customers')->restrictOnDelete();
             $table->timestampTz('opened_at')->useCurrent();
             $table->text('resolution')->nullable();
-            $table->uuid('repair_job_id')->nullable();
-            $table->foreignUuid('handled_by')->nullable()->constrained('employees')->nullOnDelete();
+            $table->unsignedBigInteger('repair_job_id')->nullable();
+            $table->foreignId('handled_by')->nullable()->constrained('employees')->nullOnDelete();
             $table->timestampTz('created_at')->useCurrent();
             $table->timestampTz('updated_at')->useCurrent();
         });

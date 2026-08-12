@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -10,7 +9,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Warranty extends Model
 {
-    use HasFactory, HasUuids;
+    use HasFactory;
 
     protected $fillable = [
         'customer_id',
@@ -60,14 +59,14 @@ class Warranty extends Model
     public function scopeActive($query)
     {
         return $query->where('status', 'active')
-                     ->where('covered_until', '>', now());
+            ->where('covered_until', '>', now());
     }
 
     public function scopeExpired($query)
     {
         return $query->where(function ($q) {
             $q->where('status', 'expired')
-              ->orWhere('covered_until', '<=', now());
+                ->orWhere('covered_until', '<=', now());
         });
     }
 

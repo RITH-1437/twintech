@@ -3,6 +3,7 @@
 namespace App\Repositories\Eloquent;
 
 use App\Repositories\Contracts\BaseRepositoryContract;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -18,6 +19,11 @@ abstract class BaseRepository implements BaseRepositoryContract
 
     abstract protected function modelClass(): string;
 
+    public function newQuery(): Builder
+    {
+        return $this->model->newQuery();
+    }
+
     public function all(array $columns = ['*']): Collection
     {
         return $this->model->newQuery()->get($columns);
@@ -30,14 +36,14 @@ abstract class BaseRepository implements BaseRepositoryContract
             ->paginate($perPage, $columns);
     }
 
-    public function find(string $id, array $columns = ['*'], array $relations = []): ?Model
+    public function find(int $id, array $columns = ['*'], array $relations = []): ?Model
     {
         return $this->model->newQuery()
             ->with($relations)
             ->find($id, $columns);
     }
 
-    public function findOrFail(string $id, array $columns = ['*'], array $relations = []): Model
+    public function findOrFail(int $id, array $columns = ['*'], array $relations = []): Model
     {
         return $this->model->newQuery()
             ->with($relations)
@@ -46,10 +52,10 @@ abstract class BaseRepository implements BaseRepositoryContract
 
     public function create(array $attributes): Model
     {
-        return $this->model->newQuery()->create($attributes);
+        return $this->model->newQuery()->create($attributes)->refresh();
     }
 
-    public function update(string $id, array $attributes): ?Model
+    public function update(int $id, array $attributes): ?Model
     {
         $record = $this->find($id);
 
@@ -62,7 +68,7 @@ abstract class BaseRepository implements BaseRepositoryContract
         return $record->fresh();
     }
 
-    public function delete(string $id): bool
+    public function delete(int $id): bool
     {
         $record = $this->find($id);
 

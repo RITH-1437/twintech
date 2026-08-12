@@ -10,12 +10,12 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('product_reviews', function (Blueprint $table) {
-            $table->uuid('id')->primary()->default(DB::raw('gen_random_uuid()'));
-            $table->foreignUuid('product_id')->constrained('products')->cascadeOnDelete();
-            $table->foreignUuid('customer_id')->constrained('customers')->cascadeOnDelete();
+            $table->id();
+            $table->foreignId('product_id')->constrained('products')->cascadeOnDelete();
+            $table->foreignId('customer_id')->constrained('customers')->cascadeOnDelete();
             $table->integer('rating');
             $table->text('comment')->nullable();
-            $table->foreignUuid('moderated_by')->nullable()->constrained('employees')->nullOnDelete();
+            $table->foreignId('moderated_by')->nullable()->constrained('employees')->nullOnDelete();
             $table->timestampTz('created_at')->useCurrent();
             $table->timestampTz('updated_at')->useCurrent();
             $table->unique(['product_id', 'customer_id']);
