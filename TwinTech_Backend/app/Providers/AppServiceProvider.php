@@ -2,24 +2,56 @@
 
 namespace App\Providers;
 
+use App\Repositories\Contracts\CartItemRepositoryContract;
+use App\Repositories\Contracts\CartRepositoryContract;
 use App\Repositories\Contracts\CategoryRepositoryContract;
+use App\Repositories\Contracts\CouponRedemptionRepositoryContract;
+use App\Repositories\Contracts\CouponRepositoryContract;
 use App\Repositories\Contracts\CustomerRepositoryContract;
 use App\Repositories\Contracts\EmployeeRepositoryContract;
+use App\Repositories\Contracts\InventoryItemRepositoryContract;
+use App\Repositories\Contracts\OrderItemRepositoryContract;
+use App\Repositories\Contracts\OrderRepositoryContract;
+use App\Repositories\Contracts\ProductImageRepositoryContract;
+use App\Repositories\Contracts\ProductRepositoryContract;
+use App\Repositories\Contracts\ProductReviewRepositoryContract;
+use App\Repositories\Contracts\ProductSpecRepositoryContract;
 use App\Repositories\Contracts\ProfileRepositoryContract;
+use App\Repositories\Contracts\PurchaseOrderLineRepositoryContract;
+use App\Repositories\Contracts\PurchaseOrderRepositoryContract;
+use App\Repositories\Contracts\StockMovementRepositoryContract;
+use App\Repositories\Contracts\StockUnitRepositoryContract;
 use App\Repositories\Contracts\StoreRepositoryContract;
 use App\Repositories\Contracts\SupplierRepositoryContract;
 use App\Repositories\Contracts\UserRepositoryContract;
 use App\Repositories\Contracts\UserRoleRepositoryContract;
 use App\Repositories\Contracts\WarehouseRepositoryContract;
+use App\Repositories\Contracts\WishlistRepositoryContract;
+use App\Repositories\Eloquent\CartItemRepository;
+use App\Repositories\Eloquent\CartRepository;
 use App\Repositories\Eloquent\CategoryRepository;
+use App\Repositories\Eloquent\CouponRedemptionRepository;
+use App\Repositories\Eloquent\CouponRepository;
 use App\Repositories\Eloquent\CustomerRepository;
 use App\Repositories\Eloquent\EmployeeRepository;
+use App\Repositories\Eloquent\InventoryItemRepository;
+use App\Repositories\Eloquent\OrderItemRepository;
+use App\Repositories\Eloquent\OrderRepository;
+use App\Repositories\Eloquent\ProductImageRepository;
+use App\Repositories\Eloquent\ProductRepository;
+use App\Repositories\Eloquent\ProductReviewRepository;
+use App\Repositories\Eloquent\ProductSpecRepository;
 use App\Repositories\Eloquent\ProfileRepository;
+use App\Repositories\Eloquent\PurchaseOrderLineRepository;
+use App\Repositories\Eloquent\PurchaseOrderRepository;
+use App\Repositories\Eloquent\StockMovementRepository;
+use App\Repositories\Eloquent\StockUnitRepository;
 use App\Repositories\Eloquent\StoreRepository;
 use App\Repositories\Eloquent\SupplierRepository;
 use App\Repositories\Eloquent\UserRepository;
 use App\Repositories\Eloquent\UserRoleRepository;
 use App\Repositories\Eloquent\WarehouseRepository;
+use App\Repositories\Eloquent\WishlistRepository;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -35,6 +67,24 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(CategoryRepositoryContract::class, CategoryRepository::class);
         $this->app->bind(WarehouseRepositoryContract::class, WarehouseRepository::class);
         $this->app->bind(SupplierRepositoryContract::class, SupplierRepository::class);
+        $this->app->bind(ProductRepositoryContract::class, ProductRepository::class);
+        $this->app->bind(ProductSpecRepositoryContract::class, ProductSpecRepository::class);
+        $this->app->bind(ProductImageRepositoryContract::class, ProductImageRepository::class);
+        $this->app->bind(ProductReviewRepositoryContract::class, ProductReviewRepository::class);
+        $this->app->bind(InventoryItemRepositoryContract::class, InventoryItemRepository::class);
+        $this->app->bind(StockUnitRepositoryContract::class, StockUnitRepository::class);
+        $this->app->bind(StockMovementRepositoryContract::class, StockMovementRepository::class);
+        $this->app->bind(PurchaseOrderRepositoryContract::class, PurchaseOrderRepository::class);
+        $this->app->bind(PurchaseOrderLineRepositoryContract::class, PurchaseOrderLineRepository::class);
+        
+        // Phase 5: E-commerce Flow
+        $this->app->bind(CartRepositoryContract::class, CartRepository::class);
+        $this->app->bind(CartItemRepositoryContract::class, CartItemRepository::class);
+        $this->app->bind(CouponRepositoryContract::class, CouponRepository::class);
+        $this->app->bind(WishlistRepositoryContract::class, WishlistRepository::class);
+        $this->app->bind(OrderRepositoryContract::class, OrderRepository::class);
+        $this->app->bind(OrderItemRepositoryContract::class, OrderItemRepository::class);
+        $this->app->bind(CouponRedemptionRepositoryContract::class, CouponRedemptionRepository::class);
     }
 
     public function boot(): void

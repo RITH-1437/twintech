@@ -17,10 +17,12 @@ class ProductImage extends Model
         'url',
         'alt',
         'position',
+        'is_primary',
     ];
 
     protected $casts = [
         'position' => 'integer',
+        'is_primary' => 'boolean',
         'created_at' => 'datetime',
     ];
 

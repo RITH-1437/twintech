@@ -1,0 +1,261 @@
+{
+  "phase": 5,
+  "name": "E-commerce Flow",
+  "description": "Test data for Phase 5: carts, cart items, coupons, wishlists, orders, order items.",
+  "base_url": "/api/v1",
+  "notes": [
+    "Carts are auto-created for the authenticated customer; there is no POST /carts.",
+    "Get your cart id from GET /carts/me, then use it in /carts/{cartId}/items.",
+    "coupon discount_type enum: percent, fixed. status enum: active, expired.",
+    "order_status enum: pending, paid, fulfilled, refunded, cancelled.",
+    "Create customers (Phase 2) and products (Phase 3) first."
+  ],
+  "endpoints": [
+    {
+      "method": "GET",
+      "path": "/carts/me",
+      "auth": "Bearer (customer)",
+      "description": "Get my active cart (returns cart id)."
+    },
+    {
+      "method": "POST",
+      "path": "/carts/{cartId}/items",
+      "auth": "Bearer (customer)",
+      "description": "Add an item to the cart. Replace {cartId}.",
+      "body": {
+        "product_id": 1,
+        "quantity": 1
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/carts/{cartId}/items",
+      "auth": "Bearer (customer)",
+      "description": "Add a second item. Replace {cartId}.",
+      "body": {
+        "product_id": 3,
+        "quantity": 2
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/carts/{cartId}/items",
+      "auth": "Bearer (customer)",
+      "description": "List cart items. Replace {cartId}."
+    },
+    {
+      "method": "GET",
+      "path": "/carts/{id}/summary",
+      "auth": "Bearer (customer)",
+      "description": "Get cart summary. Replace {id}."
+    },
+    {
+      "method": "PUT",
+      "path": "/cart-items/{id}/quantity",
+      "auth": "Bearer (customer)",
+      "description": "Update item quantity. Replace {id}.",
+      "body": {
+        "quantity": 3
+      }
+    },
+    {
+      "method": "DELETE",
+      "path": "/cart-items/{id}",
+      "auth": "Bearer (customer)",
+      "description": "Remove an item from the cart. Replace {id}."
+    },
+    {
+      "method": "DELETE",
+      "path": "/carts/{cartId}/items/clear",
+      "auth": "Bearer (customer)",
+      "description": "Clear all items from the cart. Replace {cartId}."
+    },
+    {
+      "method": "DELETE",
+      "path": "/carts/{id}/clear",
+      "auth": "Bearer (customer)",
+      "description": "Clear the cart. Replace {id}."
+    },
+    {
+      "method": "POST",
+      "path": "/coupons",
+      "auth": "Bearer (manager/owner)",
+      "description": "Create a percent coupon.",
+      "body": {
+        "code": "SAVE10",
+        "discount_type": "percent",
+        "value": 10,
+        "usage_cap": 100,
+        "expires_at": "2026-12-31",
+        "status": "active"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/coupons",
+      "auth": "Bearer (manager/owner)",
+      "description": "Create a fixed-amount coupon.",
+      "body": {
+        "code": "FLAT20",
+        "discount_type": "fixed",
+        "value": 20,
+        "usage_cap": 50,
+        "expires_at": "2026-12-31",
+        "status": "active"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/coupons",
+      "auth": "Bearer (manager/owner)",
+      "description": "List all coupons."
+    },
+    {
+      "method": "GET",
+      "path": "/coupons/active",
+      "auth": "Bearer (manager/owner)",
+      "description": "List active coupons."
+    },
+    {
+      "method": "GET",
+      "path": "/coupons/{id}",
+      "auth": "Bearer (manager/owner)",
+      "description": "Get coupon details. Replace {id}."
+    },
+    {
+      "method": "PUT",
+      "path": "/coupons/{id}",
+      "auth": "Bearer (manager/owner)",
+      "description": "Update a coupon. Replace {id}.",
+      "body": {
+        "value": 15,
+        "usage_cap": 200
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/coupons/validate",
+      "auth": "Bearer (customer)",
+      "description": "Validate a coupon code against an order amount.",
+      "body": {
+        "code": "SAVE10",
+        "order_amount": 150.00
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/wishlists",
+      "auth": "Bearer (customer)",
+      "description": "Add a product to my wishlist.",
+      "body": {
+        "product_id": 1
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/wishlists",
+      "auth": "Bearer (customer)",
+      "description": "Add another product to my wishlist.",
+      "body": {
+        "product_id": 2
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/wishlists/me",
+      "auth": "Bearer (customer)",
+      "description": "Get my wishlist."
+    },
+    {
+      "method": "DELETE",
+      "path": "/wishlists/products/{productId}",
+      "auth": "Bearer (customer)",
+      "description": "Remove a product from my wishlist. Replace {productId}."
+    },
+    {
+      "method": "DELETE",
+      "path": "/wishlists/{id}",
+      "auth": "Bearer (customer)",
+      "description": "Remove a wishlist entry by id. Replace {id}."
+    },
+    {
+      "method": "POST",
+      "path": "/orders/checkout",
+      "auth": "Bearer (customer)",
+      "description": "Checkout and create an order from the cart.",
+      "body": {
+        "customer_id": 1,
+        "store_id": 1,
+        "coupon_code": "SAVE10",
+        "shipping_address": {
+          "line1": "789 Street 271",
+          "city": "Phnom Penh",
+          "country": "Cambodia"
+        },
+        "billing_address": {
+          "line1": "789 Street 271",
+          "city": "Phnom Penh",
+          "country": "Cambodia"
+        },
+        "notes": "Please deliver during business hours."
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/orders/me",
+      "auth": "Bearer (customer)",
+      "description": "Get my orders."
+    },
+    {
+      "method": "GET",
+      "path": "/orders",
+      "auth": "Bearer (staff)",
+      "description": "List all orders.",
+      "query": {
+        "status": "pending"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/orders/{id}",
+      "auth": "Bearer (customer/staff)",
+      "description": "Get order details. Replace {id}."
+    },
+    {
+      "method": "GET",
+      "path": "/orders/number/{orderNumber}",
+      "auth": "Bearer (customer/staff)",
+      "description": "Get order by order number. Replace {orderNumber}."
+    },
+    {
+      "method": "GET",
+      "path": "/orders/{orderId}/items",
+      "auth": "Bearer (customer/staff)",
+      "description": "List order items. Replace {orderId}."
+    },
+    {
+      "method": "GET",
+      "path": "/order-items/{id}",
+      "auth": "Bearer (staff)",
+      "description": "Get order item details. Replace {id}."
+    },
+    {
+      "method": "PUT",
+      "path": "/orders/{id}/fulfill",
+      "auth": "Bearer (staff)",
+      "description": "Mark an order as fulfilled. Replace {id}."
+    },
+    {
+      "method": "PUT",
+      "path": "/orders/{id}/cancel",
+      "auth": "Bearer (customer/staff)",
+      "description": "Cancel an order. Replace {id}."
+    },
+    {
+      "method": "PUT",
+      "path": "/orders/{id}/refund",
+      "auth": "Bearer (manager/owner)",
+      "description": "Process a refund. Replace {id}."
+    }
+  ]
+}

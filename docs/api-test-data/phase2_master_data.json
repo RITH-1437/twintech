@@ -1,0 +1,388 @@
+{
+  "phase": 2,
+  "name": "Master Data",
+  "description": "Test data for Phase 2: stores, employees, customers, categories, warehouses, suppliers.",
+  "base_url": "/api/v1",
+  "notes": [
+    "Most endpoints require auth + role. Use an owner/manager token.",
+    "employee_code and customer_code must be unique.",
+    "Create stores first, then warehouses/employees can reference store_id."
+  ],
+  "endpoints": [
+    {
+      "method": "POST",
+      "path": "/stores",
+      "auth": "Bearer (owner)",
+      "description": "Create a store.",
+      "body": {
+        "name": "TwinTech Phnom Penh",
+        "address": "123 Monivong Blvd",
+        "city": "Phnom Penh",
+        "phone": "+85523222222",
+        "hours": {
+          "mon_fri": "08:00-20:00",
+          "sat": "09:00-18:00",
+          "sun": "closed"
+        },
+        "lat": 11.5564,
+        "lng": 104.9282,
+        "is_active": true,
+        "services": ["repair", "sales", "warranty"]
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/stores",
+      "auth": "Bearer (owner)",
+      "description": "Create a second store.",
+      "body": {
+        "name": "TwinTech Siem Reap",
+        "address": "456 Sivatha Blvd",
+        "city": "Siem Reap",
+        "phone": "+85563999999",
+        "hours": {
+          "mon_fri": "08:00-19:00",
+          "sat": "09:00-17:00",
+          "sun": "closed"
+        },
+        "lat": 13.3622,
+        "lng": 103.8597,
+        "is_active": true,
+        "services": ["repair", "sales"]
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/stores",
+      "auth": "Bearer",
+      "description": "List all stores."
+    },
+    {
+      "method": "GET",
+      "path": "/stores/{id}",
+      "auth": "Bearer",
+      "description": "Get store details. Replace {id}."
+    },
+    {
+      "method": "PUT",
+      "path": "/stores/{id}",
+      "auth": "Bearer (owner)",
+      "description": "Update a store. Replace {id}.",
+      "body": {
+        "phone": "+85523223333",
+        "is_active": true
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/employees",
+      "auth": "Bearer (owner)",
+      "description": "Create an employee (technician).",
+      "body": {
+        "profile_id": null,
+        "employee_code": "EMP-001",
+        "job_title": "Senior Technician",
+        "team": "Repair",
+        "store_id": 1,
+        "status": "active"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/employees",
+      "auth": "Bearer (owner)",
+      "description": "Create a second employee (cashier).",
+      "body": {
+        "profile_id": null,
+        "employee_code": "EMP-002",
+        "job_title": "Cashier",
+        "team": "Sales",
+        "store_id": 1,
+        "status": "active"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/employees",
+      "auth": "Bearer (manager/owner)",
+      "description": "List all employees."
+    },
+    {
+      "method": "GET",
+      "path": "/employees/technicians",
+      "auth": "Bearer (manager/owner)",
+      "description": "List technicians."
+    },
+    {
+      "method": "GET",
+      "path": "/employees/{id}",
+      "auth": "Bearer (manager/owner)",
+      "description": "Get employee details. Replace {id}."
+    },
+    {
+      "method": "PUT",
+      "path": "/employees/{id}",
+      "auth": "Bearer (manager/owner)",
+      "description": "Update an employee. Replace {id}.",
+      "body": {
+        "job_title": "Lead Technician",
+        "team": "Repair"
+      }
+    },
+    {
+      "method": "PUT",
+      "path": "/employees/{id}/status",
+      "auth": "Bearer (manager/owner)",
+      "description": "Update employee status. Replace {id}.",
+      "body": {
+        "status": "active"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/employees/{id}/performance",
+      "auth": "Bearer (manager/owner)",
+      "description": "Get employee performance stats. Replace {id}."
+    },
+    {
+      "method": "POST",
+      "path": "/customers",
+      "auth": "Bearer (staff)",
+      "description": "Create a customer.",
+      "body": {
+        "profile_id": null,
+        "customer_code": "CUST-001",
+        "company": null,
+        "default_address": {
+          "line1": "789 Street 271",
+          "city": "Phnom Penh",
+          "country": "Cambodia"
+        },
+        "tier": "retail"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/customers",
+      "auth": "Bearer (staff)",
+      "description": "Create a business customer.",
+      "body": {
+        "profile_id": null,
+        "customer_code": "CUST-002",
+        "company": "ABC Trading Co.",
+        "default_address": {
+          "line1": "12 Russian Federation Blvd",
+          "city": "Phnom Penh",
+          "country": "Cambodia"
+        },
+        "tier": "business"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/customers",
+      "auth": "Bearer (staff)",
+      "description": "List all customers."
+    },
+    {
+      "method": "GET",
+      "path": "/customers/{id}",
+      "auth": "Bearer (staff)",
+      "description": "Get customer details. Replace {id}."
+    },
+    {
+      "method": "PUT",
+      "path": "/customers/{id}",
+      "auth": "Bearer (staff)",
+      "description": "Update a customer. Replace {id}.",
+      "body": {
+        "company": "ABC Trading Co. Ltd."
+      }
+    },
+    {
+      "method": "PUT",
+      "path": "/customers/{id}/tier",
+      "auth": "Bearer (manager/owner)",
+      "description": "Update customer tier. Replace {id}.",
+      "body": {
+        "tier": "enterprise"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/customers/{id}/loyalty-points",
+      "auth": "Bearer (staff)",
+      "description": "Get customer loyalty points. Replace {id}."
+    },
+    {
+      "method": "POST",
+      "path": "/categories",
+      "auth": "Bearer (owner)",
+      "description": "Create a parent category.",
+      "body": {
+        "name": "Laptops",
+        "slug": "laptops",
+        "parent_id": null,
+        "icon": "laptop",
+        "sort_order": 1
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/categories",
+      "auth": "Bearer (owner)",
+      "description": "Create a child category.",
+      "body": {
+        "name": "Gaming Laptops",
+        "slug": "gaming-laptops",
+        "parent_id": 1,
+        "icon": "gamepad",
+        "sort_order": 1
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/categories",
+      "auth": "Bearer (owner)",
+      "description": "Create another parent category.",
+      "body": {
+        "name": "Accessories",
+        "slug": "accessories",
+        "parent_id": null,
+        "icon": "headphones",
+        "sort_order": 2
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/categories",
+      "auth": "Public",
+      "description": "List all categories."
+    },
+    {
+      "method": "GET",
+      "path": "/categories/tree",
+      "auth": "Public",
+      "description": "Get category hierarchy."
+    },
+    {
+      "method": "GET",
+      "path": "/categories/{id}",
+      "auth": "Public",
+      "description": "Get category details. Replace {id}."
+    },
+    {
+      "method": "PUT",
+      "path": "/categories/{id}",
+      "auth": "Bearer (owner)",
+      "description": "Update a category. Replace {id}.",
+      "body": {
+        "name": "Gaming Laptops & PCs",
+        "sort_order": 1
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/warehouses",
+      "auth": "Bearer (owner)",
+      "description": "Create a warehouse.",
+      "body": {
+        "code": "WH-PNH-01",
+        "name": "Phnom Penh Main Warehouse",
+        "store_id": 1,
+        "city": "Phnom Penh"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/warehouses",
+      "auth": "Bearer (owner)",
+      "description": "Create a second warehouse.",
+      "body": {
+        "code": "WH-SRP-01",
+        "name": "Siem Reap Warehouse",
+        "store_id": 2,
+        "city": "Siem Reap"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/warehouses",
+      "auth": "Bearer (staff)",
+      "description": "List all warehouses."
+    },
+    {
+      "method": "GET",
+      "path": "/warehouses/{id}",
+      "auth": "Bearer (staff)",
+      "description": "Get warehouse details. Replace {id}."
+    },
+    {
+      "method": "PUT",
+      "path": "/warehouses/{id}",
+      "auth": "Bearer (manager/owner)",
+      "description": "Update a warehouse. Replace {id}.",
+      "body": {
+        "city": "Phnom Penh"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/suppliers",
+      "auth": "Bearer (manager/owner)",
+      "description": "Create a supplier.",
+      "body": {
+        "code": "SUP-001",
+        "name": "TechSource Distribution",
+        "contact_email": "sales@techsource.com",
+        "category": "Electronics",
+        "lead_time_days": 14,
+        "status": "active"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/suppliers",
+      "auth": "Bearer (manager/owner)",
+      "description": "Create a second supplier.",
+      "body": {
+        "code": "SUP-002",
+        "name": "Global Parts Ltd.",
+        "contact_email": "orders@globalparts.com",
+        "category": "Components",
+        "lead_time_days": 21,
+        "status": "active"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/suppliers",
+      "auth": "Bearer (staff)",
+      "description": "List all suppliers."
+    },
+    {
+      "method": "GET",
+      "path": "/suppliers/{id}",
+      "auth": "Bearer (staff)",
+      "description": "Get supplier details. Replace {id}."
+    },
+    {
+      "method": "PUT",
+      "path": "/suppliers/{id}",
+      "auth": "Bearer (manager/owner)",
+      "description": "Update a supplier. Replace {id}.",
+      "body": {
+        "lead_time_days": 10
+      }
+    },
+    {
+      "method": "PUT",
+      "path": "/suppliers/{id}/status",
+      "auth": "Bearer (manager/owner)",
+      "description": "Update supplier status. Replace {id}.",
+      "body": {
+        "status": "active"
+      }
+    }
+  ]
+}

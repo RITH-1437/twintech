@@ -26,6 +26,7 @@ class Product extends Model
         'rating_avg',
         'review_count',
         'is_active',
+        'is_featured',
     ];
 
     protected $casts = [
@@ -34,6 +35,7 @@ class Product extends Model
         'rating_avg' => 'decimal:1',
         'review_count' => 'integer',
         'is_active' => 'boolean',
+        'is_featured' => 'boolean',
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
     ];

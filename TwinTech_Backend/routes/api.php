@@ -1,14 +1,28 @@
 <?php
 
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\CartController;
+use App\Http\Controllers\Api\CartItemController;
 use App\Http\Controllers\Api\CategoryController;
+use App\Http\Controllers\Api\CouponController;
 use App\Http\Controllers\Api\CustomerController;
 use App\Http\Controllers\Api\EmployeeController;
+use App\Http\Controllers\Api\InventoryItemController;
+use App\Http\Controllers\Api\OrderController;
+use App\Http\Controllers\Api\OrderItemController;
+use App\Http\Controllers\Api\ProductController;
+use App\Http\Controllers\Api\ProductImageController;
+use App\Http\Controllers\Api\ProductReviewController;
+use App\Http\Controllers\Api\ProductSpecController;
 use App\Http\Controllers\Api\ProfileController;
+use App\Http\Controllers\Api\PurchaseOrderController;
+use App\Http\Controllers\Api\StockMovementController;
+use App\Http\Controllers\Api\StockUnitController;
 use App\Http\Controllers\Api\StoreController;
 use App\Http\Controllers\Api\SupplierController;
 use App\Http\Controllers\Api\UserRoleController;
 use App\Http\Controllers\Api\WarehouseController;
+use App\Http\Controllers\Api\WishlistController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('auth')->group(function () {
@@ -114,4 +128,201 @@ Route::middleware('auth:api')->group(function () {
     Route::put('suppliers/{id}', [SupplierController::class, 'update'])->middleware('role:manager,owner');
     Route::put('suppliers/{id}/status', [SupplierController::class, 'updateStatus'])->middleware('role:manager,owner');
     Route::delete('suppliers/{id}', [SupplierController::class, 'destroy'])->middleware('role:owner');
+});
+
+// ============================================================
+// Phase 3: Product Catalog
+// ============================================================
+
+// Products (public endpoints)
+Route::get('products', [ProductController::class, 'index']);
+Route::get('products/featured', [ProductController::class, 'featured']);
+Route::get('products/search', [ProductController::class, 'search']);
+Route::get('products/{id}', [ProductController::class, 'show']);
+Route::get('products/slug/{slug}', [ProductController::class, 'showBySlug']);
+Route::get('products/{id}/availability', [ProductController::class, 'availability']);
+
+// Products (protected endpoints)
+Route::middleware('auth:api')->group(function () {
+    Route::middleware('role:manager,owner')->group(function () {
+        Route::post('products', [ProductController::class, 'store']);
+        Route::put('products/{id}', [ProductController::class, 'update']);
+        Route::put('products/{id}/publish', [ProductController::class, 'publish']);
+        Route::put('products/{id}/unpublish', [ProductController::class, 'unpublish']);
+    });
+    Route::delete('products/{id}', [ProductController::class, 'destroy'])->middleware('role:owner');
+});
+
+// Product Specs
+Route::get('products/{productId}/specs', [ProductSpecController::class, 'index']);
+Route::middleware('auth:api')->middleware('role:manager,owner')->group(function () {
+    Route::post('products/{productId}/specs', [ProductSpecController::class, 'store']);
+    Route::post('products/{productId}/specs/batch', [ProductSpecController::class, 'batch']);
+    Route::put('product-specs/{id}', [ProductSpecController::class, 'update']);
+    Route::delete('product-specs/{id}', [ProductSpecController::class, 'destroy']);
+});
+
+// Product Images
+Route::get('products/{productId}/images', [ProductImageController::class, 'index']);
+Route::middleware('auth:api')->middleware('role:manager,owner')->group(function () {
+    Route::post('products/{productId}/images', [ProductImageController::class, 'store']);
+    Route::put('product-images/{id}', [ProductImageController::class, 'update']);
+    Route::delete('product-images/{id}', [ProductImageController::class, 'destroy']);
+    Route::put('product-images/{id}/primary', [ProductImageController::class, 'setPrimary']);
+});
+
+// Product Reviews (public endpoints)
+Route::get('products/{productId}/reviews', [ProductReviewController::class, 'index']);
+
+// Product Reviews (customer endpoints)
+Route::middleware('auth:api')->group(function () {
+    Route::post('products/{productId}/reviews', [ProductReviewController::class, 'store']);
+    Route::put('product-reviews/{id}', [ProductReviewController::class, 'update']);
+    Route::delete('product-reviews/{id}', [ProductReviewController::class, 'destroy']);
+});
+
+// Product Reviews (moderation endpoints)
+Route::middleware('auth:api')->middleware('role:manager,owner')->group(function () {
+    Route::get('reviews/pending', [ProductReviewController::class, 'pending']);
+    Route::put('product-reviews/{id}/approve', [ProductReviewController::class, 'approve']);
+    Route::put('product-reviews/{id}/reject', [ProductReviewController::class, 'reject']);
+});
+
+// ============================================================
+// Phase 4: Inventory Management
+// ============================================================
+
+// Inventory Items
+Route::middleware('auth:api')->group(function () {
+    Route::middleware('role:manager,technician,cashier,owner')->group(function () {
+        Route::get('inventory', [InventoryItemController::class, 'index']);
+        Route::get('inventory/low-stock', [InventoryItemController::class, 'lowStock']);
+        Route::get('inventory/out-of-stock', [InventoryItemController::class, 'outOfStock']);
+        Route::get('inventory/{id}', [InventoryItemController::class, 'show']);
+        Route::get('inventory/{id}/movements', [InventoryItemController::class, 'movements']);
+    });
+    Route::post('inventory', [InventoryItemController::class, 'store'])->middleware('role:manager,owner');
+    Route::put('inventory/{id}', [InventoryItemController::class, 'update'])->middleware('role:manager,owner');
+    Route::post('inventory/{id}/adjust', [InventoryItemController::class, 'adjust'])->middleware('role:manager,owner');
+});
+
+// Stock Units
+Route::middleware('auth:api')->group(function () {
+    Route::middleware('role:manager,technician,cashier,owner')->group(function () {
+        Route::get('stock-units', [StockUnitController::class, 'index']);
+        Route::get('stock-units/{id}', [StockUnitController::class, 'show']);
+        Route::get('stock-units/serial/{serial}', [StockUnitController::class, 'findBySerial']);
+        Route::post('stock-units', [StockUnitController::class, 'store']);
+        Route::put('stock-units/{id}', [StockUnitController::class, 'update']);
+        Route::put('stock-units/{id}/state', [StockUnitController::class, 'updateState']);
+    });
+});
+
+// Stock Movements
+Route::middleware('auth:api')->group(function () {
+    Route::middleware('role:manager,technician,cashier,owner')->group(function () {
+        Route::get('stock-movements', [StockMovementController::class, 'index']);
+        Route::get('stock-movements/recent', [StockMovementController::class, 'recent']);
+        Route::get('stock-movements/{id}', [StockMovementController::class, 'show']);
+        Route::post('stock-movements', [StockMovementController::class, 'store']);
+    });
+});
+
+// Purchase Orders
+Route::middleware('auth:api')->group(function () {
+    Route::middleware('role:manager,technician,cashier,owner')->group(function () {
+        Route::get('purchase-orders', [PurchaseOrderController::class, 'index']);
+        Route::get('purchase-orders/{id}', [PurchaseOrderController::class, 'show']);
+        Route::get('purchase-orders/{id}/lines', [PurchaseOrderController::class, 'lines']);
+    });
+    Route::middleware('role:manager,owner')->group(function () {
+        Route::post('purchase-orders', [PurchaseOrderController::class, 'store']);
+        Route::put('purchase-orders/{id}', [PurchaseOrderController::class, 'update']);
+        Route::delete('purchase-orders/{id}', [PurchaseOrderController::class, 'destroy']);
+        Route::put('purchase-orders/{id}/submit', [PurchaseOrderController::class, 'submit']);
+        Route::put('purchase-orders/{id}/receive', [PurchaseOrderController::class, 'receive']);
+        Route::post('purchase-orders/{id}/lines', [PurchaseOrderController::class, 'addLine']);
+        Route::put('purchase-order-lines/{lineId}', [PurchaseOrderController::class, 'updateLine']);
+        Route::delete('purchase-order-lines/{lineId}', [PurchaseOrderController::class, 'deleteLine']);
+    });
+    Route::middleware('role:owner')->group(function () {
+        Route::put('purchase-orders/{id}/approve', [PurchaseOrderController::class, 'approve']);
+        Route::put('purchase-orders/{id}/complete', [PurchaseOrderController::class, 'complete']);
+        Route::put('purchase-orders/{id}/cancel', [PurchaseOrderController::class, 'cancel']);
+    });
+});
+
+
+// ============================================================
+// Phase 5: E-commerce Flow
+// ============================================================
+
+// Carts
+Route::middleware('auth:api')->group(function () {
+    Route::get('carts/me', [CartController::class, 'me']);
+    Route::get('carts/{id}/summary', [CartController::class, 'summary']);
+    Route::delete('carts/{id}/clear', [CartController::class, 'clear']);
+    Route::delete('carts/{id}', [CartController::class, 'destroy']);
+});
+
+// Cart Items
+Route::middleware('auth:api')->group(function () {
+    Route::get('carts/{cartId}/items', [CartItemController::class, 'index']);
+    Route::post('carts/{cartId}/items', [CartItemController::class, 'store']);
+    Route::put('cart-items/{id}/quantity', [CartItemController::class, 'updateQuantity']);
+    Route::delete('cart-items/{id}', [CartItemController::class, 'destroy']);
+    Route::delete('carts/{cartId}/items/clear', [CartItemController::class, 'clearAll']);
+});
+
+// Coupons
+Route::middleware('auth:api')->group(function () {
+    // Customer endpoints
+    Route::post('coupons/validate', [CouponController::class, 'validate']);
+    
+    // Manager endpoints
+    Route::middleware('role:manager,owner')->group(function () {
+        Route::get('coupons', [CouponController::class, 'index']);
+        Route::get('coupons/active', [CouponController::class, 'active']);
+        Route::get('coupons/{id}', [CouponController::class, 'show']);
+        Route::post('coupons', [CouponController::class, 'store']);
+        Route::put('coupons/{id}', [CouponController::class, 'update']);
+    });
+
+    // Owner endpoints
+    Route::delete('coupons/{id}', [CouponController::class, 'destroy'])->middleware('role:owner');
+});
+
+// Wishlists
+Route::middleware('auth:api')->group(function () {
+    Route::get('wishlists/me', [WishlistController::class, 'me']);
+    Route::post('wishlists', [WishlistController::class, 'store']);
+    Route::delete('wishlists/{id}', [WishlistController::class, 'destroy']);
+    Route::delete('wishlists/products/{productId}', [WishlistController::class, 'removeProduct']);
+});
+
+// Orders
+Route::middleware('auth:api')->group(function () {
+    // Customer endpoints
+    Route::get('orders/me', [OrderController::class, 'myOrders']);
+    Route::post('orders/checkout', [OrderController::class, 'checkout']);
+    
+    // Customer + Staff endpoints
+    Route::get('orders/{id}', [OrderController::class, 'show']);
+    Route::get('orders/number/{orderNumber}', [OrderController::class, 'showByNumber']);
+    Route::put('orders/{id}/cancel', [OrderController::class, 'cancel']);
+    
+    // Staff endpoints
+    Route::middleware('role:manager,technician,cashier,owner')->group(function () {
+        Route::get('orders', [OrderController::class, 'index']);
+        Route::put('orders/{id}/fulfill', [OrderController::class, 'fulfill']);
+    });
+    
+    // Manager endpoints
+    Route::put('orders/{id}/refund', [OrderController::class, 'refund'])->middleware('role:manager,owner');
+});
+
+// Order Items
+Route::middleware('auth:api')->group(function () {
+    Route::get('orders/{orderId}/items', [OrderItemController::class, 'index']);
+    Route::get('order-items/{id}', [OrderItemController::class, 'show']);
 });
