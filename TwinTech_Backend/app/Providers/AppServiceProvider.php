@@ -12,6 +12,9 @@ use App\Repositories\Contracts\EmployeeRepositoryContract;
 use App\Repositories\Contracts\InventoryItemRepositoryContract;
 use App\Repositories\Contracts\OrderItemRepositoryContract;
 use App\Repositories\Contracts\OrderRepositoryContract;
+use App\Repositories\Contracts\PaymentRepositoryContract;
+use App\Repositories\Contracts\PaywayBatchRepositoryContract;
+use App\Repositories\Contracts\PaywayWebhookRepositoryContract;
 use App\Repositories\Contracts\ProductImageRepositoryContract;
 use App\Repositories\Contracts\ProductRepositoryContract;
 use App\Repositories\Contracts\ProductReviewRepositoryContract;
@@ -37,6 +40,9 @@ use App\Repositories\Eloquent\EmployeeRepository;
 use App\Repositories\Eloquent\InventoryItemRepository;
 use App\Repositories\Eloquent\OrderItemRepository;
 use App\Repositories\Eloquent\OrderRepository;
+use App\Repositories\Eloquent\PaymentRepository;
+use App\Repositories\Eloquent\PaywayBatchRepository;
+use App\Repositories\Eloquent\PaywayWebhookRepository;
 use App\Repositories\Eloquent\ProductImageRepository;
 use App\Repositories\Eloquent\ProductRepository;
 use App\Repositories\Eloquent\ProductReviewRepository;
@@ -85,6 +91,11 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(OrderRepositoryContract::class, OrderRepository::class);
         $this->app->bind(OrderItemRepositoryContract::class, OrderItemRepository::class);
         $this->app->bind(CouponRedemptionRepositoryContract::class, CouponRedemptionRepository::class);
+
+        // Phase 6: Payment Processing
+        $this->app->bind(PaymentRepositoryContract::class, PaymentRepository::class);
+        $this->app->bind(PaywayBatchRepositoryContract::class, PaywayBatchRepository::class);
+        $this->app->bind(PaywayWebhookRepositoryContract::class, PaywayWebhookRepository::class);
     }
 
     public function boot(): void

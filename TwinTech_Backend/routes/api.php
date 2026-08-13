@@ -5,11 +5,15 @@ use App\Http\Controllers\Api\CartController;
 use App\Http\Controllers\Api\CartItemController;
 use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\CouponController;
+use App\Http\Controllers\Api\CouponRedemptionController;
 use App\Http\Controllers\Api\CustomerController;
 use App\Http\Controllers\Api\EmployeeController;
 use App\Http\Controllers\Api\InventoryItemController;
 use App\Http\Controllers\Api\OrderController;
 use App\Http\Controllers\Api\OrderItemController;
+use App\Http\Controllers\Api\PaymentController;
+use App\Http\Controllers\Api\PaywayBatchController;
+use App\Http\Controllers\Api\PaywayWebhookController;
 use App\Http\Controllers\Api\ProductController;
 use App\Http\Controllers\Api\ProductImageController;
 use App\Http\Controllers\Api\ProductReviewController;
@@ -325,4 +329,50 @@ Route::middleware('auth:api')->group(function () {
 Route::middleware('auth:api')->group(function () {
     Route::get('orders/{orderId}/items', [OrderItemController::class, 'index']);
     Route::get('order-items/{id}', [OrderItemController::class, 'show']);
+});
+
+// ============================================================
+// Phase 6: Payment Processing
+// ============================================================
+
+// PayWay Webhooks (public endpoint - gateway callback)
+Route::post('payway/webhooks', [PaywayWebhookController::class, 'handle']);
+
+// PayWay Webhooks (admin endpoints)
+Route::middleware('auth:api')->middleware('role:owner')->group(function () {
+    Route::get('payway/webhooks', [PaywayWebhookController::class, 'index']);
+    Route::get('payway/webhooks/{id}', [PaywayWebhookController::class, 'show']);
+    Route::post('payway/webhooks/{id}/retry', [PaywayWebhookController::class, 'retry']);
+});
+
+// Payments
+Route::middleware('auth:api')->group(function () {
+    Route::middleware('role:manager,technician,cashier,owner')->group(function () {
+        Route::get('payments', [PaymentController::class, 'index']);
+        Route::get('payments/{id}', [PaymentController::class, 'show']);
+        Route::get('payments/order/{orderId}', [PaymentController::class, 'byOrder']);
+    });
+    Route::post('payments', [PaymentController::class, 'store']);
+    Route::put('payments/{id}/confirm', [PaymentController::class, 'confirm'])->middleware('role:manager,technician,cashier,owner');
+    Route::put('payments/{id}/refund', [PaymentController::class, 'refund'])->middleware('role:manager,owner');
+});
+
+// PayWay Batches
+Route::middleware('auth:api')->group(function () {
+    Route::middleware('role:manager,owner')->group(function () {
+        Route::get('payway/batches', [PaywayBatchController::class, 'index']);
+        Route::get('payway/batches/{id}', [PaywayBatchController::class, 'show']);
+        Route::get('payway/batches/{id}/transactions', [PaywayBatchController::class, 'transactions']);
+    });
+    Route::post('payway/batches/settle', [PaywayBatchController::class, 'settle'])->middleware('role:owner');
+});
+
+// Coupon Redemptions
+Route::middleware('auth:api')->group(function () {
+    Route::middleware('role:manager,owner')->group(function () {
+        Route::get('coupon-redemptions', [CouponRedemptionController::class, 'index']);
+        Route::get('coupon-redemptions/{id}', [CouponRedemptionController::class, 'show']);
+        Route::get('coupons/{couponId}/redemptions', [CouponRedemptionController::class, 'byCoupon']);
+    });
+    Route::get('customers/{customerId}/redemptions', [CouponRedemptionController::class, 'byCustomer'])->middleware('role:manager,technician,cashier,owner');
 });
