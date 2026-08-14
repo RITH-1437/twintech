@@ -84,4 +84,10 @@ return Application::configure(basePath: dirname(__DIR__))
                 return ApiResponse::unauthorized('Token is not provided');
             }
         });
+
+        $exceptions->render(function (\Throwable $e, Request $request) {
+            if ($request->is('api/*')) {
+                return ApiResponse::error($e->getMessage(), 400, 'BAD_REQUEST');
+            }
+        });
     })->create();

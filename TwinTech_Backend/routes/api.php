@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\BlogPostController;
 use App\Http\Controllers\Api\CartController;
 use App\Http\Controllers\Api\CartItemController;
 use App\Http\Controllers\Api\CategoryController;
@@ -9,23 +10,36 @@ use App\Http\Controllers\Api\CouponRedemptionController;
 use App\Http\Controllers\Api\CustomerController;
 use App\Http\Controllers\Api\EmployeeController;
 use App\Http\Controllers\Api\InventoryItemController;
+use App\Http\Controllers\Api\InvoiceController;
+use App\Http\Controllers\Api\InvoiceLineController;
 use App\Http\Controllers\Api\OrderController;
 use App\Http\Controllers\Api\OrderItemController;
+use App\Http\Controllers\Api\NotificationController;
 use App\Http\Controllers\Api\PaymentController;
 use App\Http\Controllers\Api\PaywayBatchController;
 use App\Http\Controllers\Api\PaywayWebhookController;
+use App\Http\Controllers\Api\PlanController;
 use App\Http\Controllers\Api\ProductController;
 use App\Http\Controllers\Api\ProductImageController;
 use App\Http\Controllers\Api\ProductReviewController;
 use App\Http\Controllers\Api\ProductSpecController;
 use App\Http\Controllers\Api\ProfileController;
 use App\Http\Controllers\Api\PurchaseOrderController;
+use App\Http\Controllers\Api\RepairEventController;
+use App\Http\Controllers\Api\RepairJobController;
+use App\Http\Controllers\Api\RepairPartController;
+use App\Http\Controllers\Api\ServiceController;
+use App\Http\Controllers\Api\AppointmentController;
 use App\Http\Controllers\Api\StockMovementController;
 use App\Http\Controllers\Api\StockUnitController;
 use App\Http\Controllers\Api\StoreController;
 use App\Http\Controllers\Api\SupplierController;
+use App\Http\Controllers\Api\SupportTicketController;
+use App\Http\Controllers\Api\TicketMessageController;
 use App\Http\Controllers\Api\UserRoleController;
 use App\Http\Controllers\Api\WarehouseController;
+use App\Http\Controllers\Api\WarrantyClaimController;
+use App\Http\Controllers\Api\WarrantyController;
 use App\Http\Controllers\Api\WishlistController;
 use Illuminate\Support\Facades\Route;
 
@@ -375,4 +389,243 @@ Route::middleware('auth:api')->group(function () {
         Route::get('coupons/{couponId}/redemptions', [CouponRedemptionController::class, 'byCoupon']);
     });
     Route::get('customers/{customerId}/redemptions', [CouponRedemptionController::class, 'byCustomer'])->middleware('role:manager,technician,cashier,owner');
+});
+
+// ============================================================
+// Phase 7: Invoicing
+// ============================================================
+
+// Invoices
+Route::middleware('auth:api')->group(function () {
+    // Customer + Staff endpoints
+    Route::get('invoices/{id}', [InvoiceController::class, 'show']);
+    Route::get('invoices/{id}/pdf', [InvoiceController::class, 'pdf']);
+    Route::get('invoices/{invoiceId}/lines', [InvoiceLineController::class, 'index']);
+
+    // Staff endpoints
+    Route::middleware('role:manager,technician,cashier,owner')->group(function () {
+        Route::get('invoices', [InvoiceController::class, 'index']);
+        Route::post('invoices', [InvoiceController::class, 'store']);
+        Route::put('invoices/{id}', [InvoiceController::class, 'update']);
+        Route::put('invoices/{id}/mark-paid', [InvoiceController::class, 'markPaid']);
+        Route::post('invoices/{id}/send-email', [InvoiceController::class, 'sendEmail']);
+        Route::post('invoices/{invoiceId}/lines', [InvoiceLineController::class, 'store']);
+        Route::put('invoice-lines/{id}', [InvoiceLineController::class, 'update']);
+        Route::delete('invoice-lines/{id}', [InvoiceLineController::class, 'destroy']);
+    });
+    Route::put('invoices/{id}/void', [InvoiceController::class, 'void'])->middleware('role:manager,owner');
+});
+
+// ============================================================
+// Phase 8: Repair Services
+// ============================================================
+
+// Services (public catalog)
+Route::get('services', [ServiceController::class, 'index']);
+Route::get('services/{slug}', [ServiceController::class, 'showBySlug']);
+
+// Services (management)
+Route::middleware('auth:api')->group(function () {
+    Route::post('services', [ServiceController::class, 'store'])->middleware('role:manager,owner');
+    Route::put('services/{id}', [ServiceController::class, 'update'])->middleware('role:manager,owner');
+    Route::put('services/{id}/activate', [ServiceController::class, 'activate'])->middleware('role:manager,owner');
+    Route::put('services/{id}/deactivate', [ServiceController::class, 'deactivate'])->middleware('role:manager,owner');
+    Route::delete('services/{id}', [ServiceController::class, 'destroy'])->middleware('role:owner');
+});
+
+// Appointments
+Route::middleware('auth:api')->group(function () {
+    // Customer endpoints
+    Route::get('appointments/me', [AppointmentController::class, 'myAppointments']);
+    Route::get('appointments/available-slots', [AppointmentController::class, 'availableSlots']);
+    Route::post('appointments', [AppointmentController::class, 'store']);
+    Route::put('appointments/{id}/cancel', [AppointmentController::class, 'cancel']);
+
+    // Customer + Staff endpoints
+    Route::get('appointments/{id}', [AppointmentController::class, 'show']);
+    Route::put('appointments/{id}', [AppointmentController::class, 'update']);
+
+    // Staff endpoints
+    Route::middleware('role:manager,technician,cashier,owner')->group(function () {
+        Route::get('appointments', [AppointmentController::class, 'index']);
+        Route::put('appointments/{id}/confirm', [AppointmentController::class, 'confirm']);
+    });
+});
+
+// Repair Jobs
+Route::middleware('auth:api')->group(function () {
+    // Customer endpoints
+    Route::get('repair-jobs/me', [RepairJobController::class, 'myRepairJobs']);
+    Route::put('repair-jobs/{id}/approve-quote', [RepairJobController::class, 'approveQuote']);
+
+    // Customer + Staff endpoints
+    Route::get('repair-jobs/{jobNumber}', [RepairJobController::class, 'showByJobNumber']);
+    Route::get('repair-jobs/{id}/timeline', [RepairJobController::class, 'timeline']);
+
+    // Staff endpoints
+    Route::middleware('role:manager,technician,cashier,owner')->group(function () {
+        Route::get('repair-jobs', [RepairJobController::class, 'index']);
+        Route::post('repair-jobs', [RepairJobController::class, 'store']);
+        Route::put('repair-jobs/{id}', [RepairJobController::class, 'update']);
+    });
+
+    // Technician endpoints
+    Route::middleware('role:technician,manager,owner')->group(function () {
+        Route::put('repair-jobs/{id}/quote', [RepairJobController::class, 'submitQuote']);
+        Route::put('repair-jobs/{id}/status', [RepairJobController::class, 'updateStatus']);
+        Route::put('repair-jobs/{id}/complete', [RepairJobController::class, 'complete']);
+    });
+
+    // Manager endpoints
+    Route::put('repair-jobs/{id}/assign', [RepairJobController::class, 'assign'])->middleware('role:manager,owner');
+});
+
+// Repair Events
+Route::middleware('auth:api')->group(function () {
+    // Customer + Staff endpoints
+    Route::get('repair-jobs/{jobId}/events', [RepairEventController::class, 'index']);
+
+    // Staff endpoints
+    Route::middleware('role:manager,technician,cashier,owner')->group(function () {
+        Route::post('repair-jobs/{jobId}/events', [RepairEventController::class, 'store']);
+        Route::put('repair-events/{id}', [RepairEventController::class, 'update']);
+    });
+
+    // Manager endpoints
+    Route::delete('repair-events/{id}', [RepairEventController::class, 'destroy'])->middleware('role:manager,owner');
+});
+
+// Repair Parts
+Route::middleware('auth:api')->group(function () {
+    Route::middleware('role:manager,technician,cashier,owner')->group(function () {
+        Route::get('repair-jobs/{jobId}/parts', [RepairPartController::class, 'index']);
+    });
+
+    Route::middleware('role:technician,manager,owner')->group(function () {
+        Route::post('repair-jobs/{jobId}/parts', [RepairPartController::class, 'store']);
+        Route::put('repair-parts/{id}', [RepairPartController::class, 'update']);
+        Route::delete('repair-parts/{id}', [RepairPartController::class, 'destroy']);
+    });
+});
+
+// ============================================================
+// Phase 9: Warranty Management
+// ============================================================
+
+// Warranties
+Route::middleware('auth:api')->group(function () {
+    // Customer endpoints
+    Route::get('warranties/me', [WarrantyController::class, 'myWarranties']);
+    Route::get('warranties/check', [WarrantyController::class, 'check']);
+
+    // Customer + Staff endpoints
+    Route::get('warranties/{id}', [WarrantyController::class, 'show']);
+
+    // Staff endpoints
+    Route::middleware('role:manager,technician,cashier,owner')->group(function () {
+        Route::get('warranties', [WarrantyController::class, 'index']);
+        Route::post('warranties', [WarrantyController::class, 'store']);
+        Route::put('warranties/{id}', [WarrantyController::class, 'update']);
+    });
+
+    // Manager endpoints
+    Route::put('warranties/{id}/void', [WarrantyController::class, 'void'])->middleware('role:manager,owner');
+});
+
+// Warranty Claims
+Route::middleware('auth:api')->group(function () {
+    // Customer endpoints
+    Route::get('warranty-claims/me', [WarrantyClaimController::class, 'myClaims']);
+    Route::post('warranty-claims', [WarrantyClaimController::class, 'store']);
+
+    // Customer + Staff endpoints
+    Route::get('warranty-claims/{claimCode}', [WarrantyClaimController::class, 'showByClaimCode']);
+
+    // Staff endpoints
+    Route::middleware('role:manager,technician,cashier,owner')->group(function () {
+        Route::get('warranty-claims', [WarrantyClaimController::class, 'index']);
+        Route::put('warranty-claims/{id}', [WarrantyClaimController::class, 'update']);
+        Route::put('warranty-claims/{id}/close', [WarrantyClaimController::class, 'close']);
+    });
+
+    // Manager endpoints
+    Route::middleware('role:manager,owner')->group(function () {
+        Route::put('warranty-claims/{id}/approve', [WarrantyClaimController::class, 'approve']);
+        Route::put('warranty-claims/{id}/reject', [WarrantyClaimController::class, 'reject']);
+    });
+});
+
+// ============================================================
+// Phase 10: Customer Support
+// ============================================================
+
+// Support Tickets
+Route::middleware('auth:api')->group(function () {
+    // Customer endpoints
+    Route::get('support-tickets/me', [SupportTicketController::class, 'myTickets']);
+    Route::post('support-tickets', [SupportTicketController::class, 'store']);
+
+    // Customer + Staff endpoints
+    Route::get('support-tickets/{ticketCode}', [SupportTicketController::class, 'showByCode']);
+    Route::put('support-tickets/{id}/reopen', [SupportTicketController::class, 'reopen']);
+
+    // Staff endpoints
+    Route::middleware('role:manager,technician,cashier,owner')->group(function () {
+        Route::get('support-tickets', [SupportTicketController::class, 'index']);
+        Route::put('support-tickets/{id}', [SupportTicketController::class, 'update']);
+        Route::put('support-tickets/{id}/resolve', [SupportTicketController::class, 'resolve']);
+        Route::put('support-tickets/{id}/close', [SupportTicketController::class, 'close']);
+    });
+
+    // Manager endpoints
+    Route::put('support-tickets/{id}/assign', [SupportTicketController::class, 'assign'])->middleware('role:manager,owner');
+});
+
+// Ticket Messages
+Route::middleware('auth:api')->group(function () {
+    // Customer + Staff endpoints
+    Route::get('support-tickets/{ticketId}/messages', [TicketMessageController::class, 'index']);
+    Route::post('support-tickets/{ticketId}/messages', [TicketMessageController::class, 'store']);
+
+    // Author endpoints
+    Route::put('ticket-messages/{id}', [TicketMessageController::class, 'update']);
+    Route::delete('ticket-messages/{id}', [TicketMessageController::class, 'destroy']);
+});
+
+// ============================================================
+// Phase 11: Content & Communication
+// ============================================================
+
+// Notifications
+Route::middleware('auth:api')->group(function () {
+    Route::get('notifications/me', [NotificationController::class, 'me']);
+    Route::get('notifications/unread', [NotificationController::class, 'unread']);
+    Route::put('notifications/read-all', [NotificationController::class, 'readAll']);
+    Route::delete('notifications/clear', [NotificationController::class, 'clear']);
+    Route::put('notifications/{id}/read', [NotificationController::class, 'markAsRead']);
+    Route::delete('notifications/{id}', [NotificationController::class, 'destroy']);
+});
+
+// Blog Posts
+Route::get('blog-posts', [BlogPostController::class, 'index']);
+Route::get('blog-posts/drafts', [BlogPostController::class, 'drafts'])->middleware(['auth:api', 'role:manager,owner']);
+Route::get('blog-posts/{slug}', [BlogPostController::class, 'showBySlug']);
+
+Route::middleware(['auth:api', 'role:manager,owner'])->group(function () {
+    Route::post('blog-posts', [BlogPostController::class, 'store']);
+    Route::put('blog-posts/{id}', [BlogPostController::class, 'update']);
+    Route::put('blog-posts/{id}/publish', [BlogPostController::class, 'publish']);
+    Route::put('blog-posts/{id}/unpublish', [BlogPostController::class, 'unpublish']);
+    Route::delete('blog-posts/{id}', [BlogPostController::class, 'destroy']);
+});
+
+// Plans
+Route::get('plans', [PlanController::class, 'index']);
+Route::get('plans/{id}', [PlanController::class, 'show']);
+
+Route::middleware(['auth:api', 'role:manager,owner'])->group(function () {
+    Route::post('plans', [PlanController::class, 'store']);
+    Route::put('plans/{id}', [PlanController::class, 'update']);
+    Route::delete('plans/{id}', [PlanController::class, 'destroy']);
+    Route::put('plans/{id}/feature', [PlanController::class, 'toggleFeatured']);
 });

@@ -41,6 +41,31 @@ class Plan extends Model
         return $query->orderBy('sort_order', 'asc');
     }
 
+    // Note: is_active field doesn't exist in migration, using alternative scopes
+    public function scopeActive($query)
+    {
+        // Since there's no is_active field, return all plans
+        return $query;
+    }
+
+    public function scopeInactive($query)
+    {
+        // Since there's no is_active field, return empty
+        return $query->whereRaw('1 = 0');
+    }
+
+    public function scopeMonthly($query)
+    {
+        // All plans are monthly based on schema
+        return $query;
+    }
+
+    public function scopeYearly($query)
+    {
+        // No yearly billing cycle in schema
+        return $query->whereRaw('1 = 0');
+    }
+
     /**
      * Helper Methods
      */
@@ -52,5 +77,26 @@ class Plan extends Model
     public function isFree(): bool
     {
         return $this->price_monthly == 0;
+    }
+
+    public function feature(): void
+    {
+        $this->update(['is_featured' => true]);
+    }
+
+    public function unfeature(): void
+    {
+        $this->update(['is_featured' => false]);
+    }
+
+    // Note: These methods exist for compatibility but is_active doesn't exist in schema
+    public function activate(): void
+    {
+        // No-op since is_active field doesn't exist
+    }
+
+    public function deactivate(): void
+    {
+        // No-op since is_active field doesn't exist
     }
 }
