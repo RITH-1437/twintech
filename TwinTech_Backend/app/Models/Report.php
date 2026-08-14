@@ -13,15 +13,16 @@ class Report extends Model
     protected $fillable = [
         'report_code',
         'name',
-        'scope',
-        'period',
         'format',
         'status',
+        'scope',
+        'period',
         'file_url',
         'requested_by',
     ];
 
     protected $casts = [
+        'requested_by' => 'integer',
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
     ];
@@ -29,7 +30,7 @@ class Report extends Model
     /**
      * Relationships
      */
-    public function requestedBy(): BelongsTo
+    public function requester(): BelongsTo
     {
         return $this->belongsTo(Profile::class, 'requested_by');
     }
@@ -37,11 +38,6 @@ class Report extends Model
     /**
      * Scopes
      */
-    public function scopeByStatus($query, string $status)
-    {
-        return $query->where('status', $status);
-    }
-
     public function scopePending($query)
     {
         return $query->where('status', 'pending');
@@ -67,6 +63,11 @@ class Report extends Model
         return $query->where('format', $format);
     }
 
+    public function scopeByScope($query, string $scope)
+    {
+        return $query->where('scope', $scope);
+    }
+
     public function scopeRecent($query, int $limit = 10)
     {
         return $query->orderBy('created_at', 'desc')->limit($limit);
@@ -75,6 +76,26 @@ class Report extends Model
     /**
      * Helper Methods
      */
+    public function isPending(): bool
+    {
+        return $this->status === 'pending';
+    }
+
+    public function isProcessing(): bool
+    {
+        return $this->status === 'processing';
+    }
+
+    public function isCompleted(): bool
+    {
+        return $this->status === 'completed';
+    }
+
+    public function isFailed(): bool
+    {
+        return $this->status === 'failed';
+    }
+
     public function markAsProcessing(): void
     {
         $this->update(['status' => 'processing']);
@@ -93,18 +114,16 @@ class Report extends Model
         $this->update(['status' => 'failed']);
     }
 
-    public function isCompleted(): bool
+    public function hasFile(): bool
     {
-        return $this->status === 'completed';
+        return ! empty($this->file_url);
     }
 
-    public function isPending(): bool
+    /**
+     * Route Key
+     */
+    public function getRouteKeyName(): string
     {
-        return $this->status === 'pending';
-    }
-
-    public function isProcessing(): bool
-    {
-        return $this->status === 'processing';
+        return 'report_code';
     }
 }

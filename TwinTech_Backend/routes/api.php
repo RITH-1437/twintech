@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\AuditLogController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BlogPostController;
 use App\Http\Controllers\Api\CartController;
@@ -28,6 +29,7 @@ use App\Http\Controllers\Api\PurchaseOrderController;
 use App\Http\Controllers\Api\RepairEventController;
 use App\Http\Controllers\Api\RepairJobController;
 use App\Http\Controllers\Api\RepairPartController;
+use App\Http\Controllers\Api\ReportController;
 use App\Http\Controllers\Api\ServiceController;
 use App\Http\Controllers\Api\AppointmentController;
 use App\Http\Controllers\Api\StockMovementController;
@@ -628,4 +630,26 @@ Route::middleware(['auth:api', 'role:manager,owner'])->group(function () {
     Route::put('plans/{id}', [PlanController::class, 'update']);
     Route::delete('plans/{id}', [PlanController::class, 'destroy']);
     Route::put('plans/{id}/feature', [PlanController::class, 'toggleFeatured']);
+});
+
+// ============================================================
+// Phase 12: Analytics & Reporting
+// ============================================================
+
+// Reports
+Route::middleware(['auth:api', 'role:manager,owner'])->group(function () {
+    Route::get('reports', [ReportController::class, 'index']);
+    Route::get('reports/types', [ReportController::class, 'types']);
+    Route::get('reports/{reportCode}', [ReportController::class, 'showByCode']);
+    Route::post('reports', [ReportController::class, 'store']);
+    Route::get('reports/{id}/download', [ReportController::class, 'download']);
+    Route::delete('reports/{id}', [ReportController::class, 'destroy']);
+});
+
+// Audit Logs
+Route::middleware(['auth:api', 'role:owner'])->group(function () {
+    Route::get('audit-logs', [AuditLogController::class, 'index']);
+    Route::get('audit-logs/{id}', [AuditLogController::class, 'show']);
+    Route::get('audit-logs/user/{userId}', [AuditLogController::class, 'getUserActivity']);
+    Route::get('audit-logs/entity/{type}/{id}', [AuditLogController::class, 'getEntityHistory']);
 });
