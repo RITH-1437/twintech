@@ -4,7 +4,9 @@ import { CustomerPage } from "@/components/dash/workspace-page";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
-import { currency, currencyPrecise, payWayPayments } from "@/lib/mock-data";
+import { Skeleton } from "@/components/ui/skeleton";
+import { usePayment } from "@/hooks/queries/use-payments";
+import { currency, currencyPrecise } from "@/lib/mock-data";
 import { seo } from "@/lib/seo";
 import { toast } from "sonner";
 import { EmptyState } from "@/components/shared/empty-state";
@@ -15,9 +17,9 @@ export const Route = createFileRoute("/dashboard/receipt/$id")({
     "ABA PayWay receipt with transaction reference, authorisation code, fees and settlement batch.",
   ),
   loader: ({ params }) => {
-    const payment = payWayPayments.find((p) => p.tran === params.id);
-    if (!payment) throw notFound();
-    return payment;
+    const id = Number(params.id);
+    if (!Number.isInteger(id) || id <= 0) throw notFound();
+    return { id };
   },
   component: Receipt,
   errorComponent: () => (
@@ -55,13 +57,29 @@ function Row({ label, value }: { label: string; value: string }) {
 }
 
 function Receipt() {
-  const payment = Route.useLoaderData();
+  const { id } = Route.useLoaderData();
+  const { data: payment, isLoading } = usePayment(id);
+
+  if (isLoading || !payment) {
+    return (
+      <CustomerPage title="Payment receipt" crumb="Receipt">
+        <div className="surface-panel mx-auto w-full max-w-xl space-y-4 p-8">
+          <Skeleton className="h-8 w-40" />
+          <Skeleton className="h-4 w-full" />
+          <Skeleton className="h-4 w-3/4" />
+          <Skeleton className="h-4 w-1/2" />
+        </div>
+      </CustomerPage>
+    );
+  }
+
+  const methodLabel = payment.method.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
 
   return (
     <CustomerPage
-      title={`Receipt ${payment.tran}`}
+      title={`Receipt ${payment.tran_id}`}
       crumb="Receipt"
-      description={`${payment.method} · ${payment.at}`}
+      description={`${methodLabel} · ${payment.captured_at ? new Date(payment.captured_at).toLocaleString() : "Pending capture"}`}
       actions={
         <>
           <Button variant="outline" asChild>
@@ -91,21 +109,27 @@ function Receipt() {
           <StatusBadge status={payment.status} />
         </div>
         <Separator className="my-5" />
-        <Row label="Transaction reference" value={payment.tran} />
-        <Row label="Authorisation code" value={payment.authCode} />
-        <Row label="Payment method" value={payment.method} />
-        <Row label="Order" value={payment.order} />
-        <Row label="Paid by" value={payment.customer} />
-        <Row label="Captured" value={payment.at} />
+        <Row label="Transaction reference" value={payment.tran_id} />
+        <Row label="Authorisation code" value={payment.auth_code ?? "—"} />
+        <Row label="Payment method" value={methodLabel} />
+        <Row label="Order" value={payment.order_number ?? "—"} />
+        <Row label="Paid by" value={payment.customer_name ?? "—"} />
+        <Row
+          label="Captured"
+          value={payment.captured_at ? new Date(payment.captured_at).toLocaleString() : "—"}
+        />
         <Separator className="my-5" />
         <Row label="Gross amount" value={currency(payment.amount)} />
         <Row label="Processing fee" value={currencyPrecise(payment.fee)} />
         <Row label="Net settled" value={currencyPrecise(payment.net)} />
-        <Row label="Settlement batch" value={payment.batch} />
+        <Row
+          label="Settlement batch"
+          value={payment.batch_id ? `Batch #${payment.batch_id}` : "—"}
+        />
         <Separator className="my-5" />
         <p className="text-xs leading-relaxed text-muted-foreground">
-          TwinTech Co., Ltd · Street 271, Phnom Penh · VAT TIN K001-901234567. This receipt is issued
-          for a payment processed through ABA PayWay. Keep it for warranty and tax purposes.
+          TwinTech Co., Ltd · Street 271, Phnom Penh · VAT TIN K001-901234567. This receipt is
+          issued for a payment processed through ABA PayWay. Keep it for warranty and tax purposes.
         </p>
       </div>
     </CustomerPage>

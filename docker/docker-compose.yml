@@ -81,6 +81,7 @@ services:
 
     environment:
       VITE_API_URL: ${VITE_API_URL}
+      VITE_SSR_API_URL: ${VITE_SSR_API_URL}
 
     depends_on:
       - backend

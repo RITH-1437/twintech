@@ -35,15 +35,19 @@ class OrderController extends ApiController
     )]
     public function index(Request $request): JsonResponse
     {
+        $perPage = (int) $request->integer('per_page', 20);
+
         if ($request->has('status')) {
-            $orders = $this->service->filterByStatus($request->query('status'));
+            $paginator = $this->service->paginateByStatus($request->query('status'), $perPage);
         } else {
-            $orders = $this->service->all();
+            $paginator = $this->service->paginate($perPage);
         }
 
-        $data = $orders->map(fn ($order) => OrderResponseDTO::fromModel($order)->toArray());
+        $data = $paginator->getCollection()
+            ->map(fn ($order) => OrderResponseDTO::fromModel($order)->toArray())
+            ->values();
 
-        return ApiResponse::success($data, 'Orders retrieved successfully');
+        return $this->paginated($paginator, $data, 'Orders retrieved successfully');
     }
 
     #[OA\Get(

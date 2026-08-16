@@ -1,6 +1,9 @@
 import { Badge } from "@/components/ui/badge";
 
-const map: Record<string, "success" | "warning" | "destructive" | "soft" | "secondary" | "outline"> = {
+const map: Record<
+  string,
+  "success" | "warning" | "destructive" | "soft" | "secondary" | "outline"
+> = {
   Paid: "success",
   Settled: "success",
   Fulfilled: "success",
@@ -26,10 +29,11 @@ const map: Record<string, "success" | "warning" | "destructive" | "soft" | "seco
 };
 
 export function StatusBadge({ status }: { status: string }) {
+  const label = status.charAt(0).toUpperCase() + status.slice(1);
   return (
-    <Badge variant={map[status] ?? "outline"}>
+    <Badge variant={map[label] ?? map[status] ?? "outline"}>
       <span className="size-1.5 rounded-full bg-current opacity-70" />
-      {status}
+      {label}
     </Badge>
   );
 }

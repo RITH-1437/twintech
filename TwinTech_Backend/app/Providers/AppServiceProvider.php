@@ -44,6 +44,8 @@ use App\Repositories\Contracts\WarehouseRepositoryContract;
 use App\Repositories\Contracts\WarrantyClaimRepositoryContract;
 use App\Repositories\Contracts\WarrantyRepositoryContract;
 use App\Repositories\Contracts\WishlistRepositoryContract;
+use App\Repositories\Contracts\ReportRepositoryContract;
+use App\Repositories\Contracts\AuditLogRepositoryContract;
 use App\Repositories\Eloquent\CartItemRepository;
 use App\Repositories\Eloquent\CartRepository;
 use App\Repositories\Eloquent\BlogPostRepository;
@@ -86,6 +88,8 @@ use App\Repositories\Eloquent\WarehouseRepository;
 use App\Repositories\Eloquent\WarrantyClaimRepository;
 use App\Repositories\Eloquent\WarrantyRepository;
 use App\Repositories\Eloquent\WishlistRepository;
+use App\Repositories\Eloquent\ReportRepository;
+use App\Repositories\Eloquent\AuditLogRepository;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -148,6 +152,8 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(NotificationRepositoryContract::class, NotificationRepository::class);
         $this->app->bind(BlogPostRepositoryContract::class, BlogPostRepository::class);
         $this->app->bind(PlanRepositoryContract::class, PlanRepository::class);
+        $this->app->bind(ReportRepositoryContract::class, ReportRepository::class);
+        $this->app->bind(AuditLogRepositoryContract::class, AuditLogRepository::class);
     }
 
     public function boot(): void

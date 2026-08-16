@@ -11,6 +11,7 @@ use App\Repositories\Contracts\CouponRepositoryContract;
 use App\Repositories\Contracts\OrderItemRepositoryContract;
 use App\Repositories\Contracts\OrderRepositoryContract;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Str;
 
 class OrderService extends BaseService
@@ -31,6 +32,16 @@ class OrderService extends BaseService
     public function all(): Collection
     {
         return $this->repository->all(['*'], ['customer', 'store', 'items']);
+    }
+
+    public function paginate(int $perPage = 20): LengthAwarePaginator
+    {
+        return $this->repository->paginate($perPage, ['*'], ['customer', 'store', 'items']);
+    }
+
+    public function paginateByStatus(string $status, int $perPage = 20): LengthAwarePaginator
+    {
+        return $this->repository->paginateByStatus($status, $perPage, ['customer', 'store', 'items']);
     }
 
     public function getCustomerOrders(int $customerId): Collection

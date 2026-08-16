@@ -29,13 +29,16 @@ class InventoryItemController extends ApiController
             new OA\Response(response: 401, description: 'Unauthenticated'),
         ]
     )]
-    public function index(): JsonResponse
+    public function index(Request $request): JsonResponse
     {
-        $items = $this->service->all();
+        $perPage = (int) $request->integer('per_page', 20);
+        $paginator = $this->service->paginate($perPage);
 
-        $data = $items->map(fn ($item) => InventoryItemResponseDTO::fromModel($item)->toArray());
+        $data = $paginator->getCollection()
+            ->map(fn ($item) => InventoryItemResponseDTO::fromModel($item)->toArray())
+            ->values();
 
-        return ApiResponse::success($data, 'Inventory items retrieved successfully');
+        return $this->paginated($paginator, $data, 'Inventory items retrieved successfully');
     }
 
     #[OA\Get(

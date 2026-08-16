@@ -10,7 +10,8 @@ import {
 } from "@/components/ui/accordion";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { faqs, plans } from "@/lib/mock-data";
+import { usePlans } from "@/hooks/queries/use-content";
+import { faqs } from "@/lib/mock-data";
 import { seo } from "@/lib/seo";
 
 export const Route = createFileRoute("/pricing")({
@@ -32,6 +33,9 @@ const comparison = [
 ];
 
 function PricingPage() {
+  const { data: plans, isLoading } = usePlans();
+  const rows = [...(plans ?? [])].sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
+
   return (
     <SiteLayout>
       <Section>
@@ -41,38 +45,52 @@ function PricingPage() {
           description="Every plan includes unlimited products, unlimited repair jobs and free ABA PayWay settlement reconciliation."
         />
         <div className="mt-14 grid gap-5 lg:grid-cols-3">
-          {plans.map((plan) => (
-            <div
-              key={plan.name}
-              className={
-                plan.featured
-                  ? "surface-panel relative border-primary/40 p-7 shadow-lg ring-1 ring-primary/20"
-                  : "surface-panel p-7"
-              }
-            >
-              {plan.featured && <Badge className="absolute -top-3 left-7">Most popular</Badge>}
-              <h2 className="text-sm font-semibold tracking-wide text-foreground uppercase">
-                {plan.name}
-              </h2>
-              <p className="mt-3 flex items-baseline gap-1">
-                <span className="text-4xl font-semibold tracking-tight text-foreground">
-                  ${plan.price}
-                </span>
-                <span className="text-sm text-muted-foreground">/store/month</span>
-              </p>
-              <p className="mt-2 text-sm text-muted-foreground">{plan.tagline}</p>
-              <Button variant={plan.featured ? "hero" : "outline"} className="mt-6 w-full" asChild>
-                <Link to="/register">Start 14-day trial</Link>
-              </Button>
-              <ul className="mt-7 space-y-3">
-                {plan.features.map((f) => (
-                  <li key={f} className="flex items-start gap-2.5 text-sm text-muted-foreground">
-                    <Check className="mt-0.5 size-4 shrink-0 text-success" /> {f}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
+          {isLoading &&
+            Array.from({ length: 3 }).map((_, i) => (
+              <div key={i} className="surface-panel h-72 animate-pulse p-7" />
+            ))}
+          {!isLoading &&
+            rows.map((plan) => (
+              <div
+                key={plan.id}
+                className={
+                  plan.is_featured
+                    ? "surface-panel relative border-primary/40 p-7 shadow-lg ring-1 ring-primary/20"
+                    : "surface-panel p-7"
+                }
+              >
+                {plan.is_featured && <Badge className="absolute -top-3 left-7">Most popular</Badge>}
+                <h2 className="text-sm font-semibold tracking-wide text-foreground uppercase">
+                  {plan.name}
+                </h2>
+                <p className="mt-3 flex items-baseline gap-1">
+                  <span className="text-4xl font-semibold tracking-tight text-foreground">
+                    ${plan.price_monthly}
+                  </span>
+                  <span className="text-sm text-muted-foreground">/store/month</span>
+                </p>
+                {plan.price_yearly > 0 ? (
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    ${plan.price_yearly}/year when billed annually
+                  </p>
+                ) : null}
+                <p className="mt-2 text-sm text-muted-foreground">{plan.tagline}</p>
+                <Button
+                  variant={plan.is_featured ? "hero" : "outline"}
+                  className="mt-6 w-full"
+                  asChild
+                >
+                  <Link to="/register">Start 14-day trial</Link>
+                </Button>
+                <ul className="mt-7 space-y-3">
+                  {(plan.features ?? []).map((f) => (
+                    <li key={f} className="flex items-start gap-2.5 text-sm text-muted-foreground">
+                      <Check className="mt-0.5 size-4 shrink-0 text-success" /> {f}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
         </div>
 
         <div className="surface-panel mt-14 overflow-x-auto">
@@ -82,9 +100,9 @@ function PricingPage() {
                 <th className="px-5 py-3 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
                   Feature
                 </th>
-                {plans.map((p) => (
+                {rows.map((p) => (
                   <th
-                    key={p.name}
+                    key={p.id}
                     className="px-5 py-3 text-xs font-semibold tracking-wide text-muted-foreground uppercase"
                   >
                     {p.name}
@@ -96,17 +114,24 @@ function PricingPage() {
               {comparison.map((row) => (
                 <tr key={row.feature} className="border-b border-border last:border-0">
                   <td className="px-5 py-3.5 text-foreground">{row.feature}</td>
-                  {[row.counter, row.growth, row.ent].map((v, i) => (
-                    <td key={i} className="px-5 py-3.5">
-                      {v ? (
-                        <Check className="size-4 text-success" aria-label="Included" />
-                      ) : (
-                        <span className="text-muted-foreground" aria-label="Not included">
-                          —
-                        </span>
-                      )}
-                    </td>
-                  ))}
+                  {rows.map((p) => {
+                    const included = p.name.toLowerCase().includes("counter")
+                      ? row.counter
+                      : p.name.toLowerCase().includes("growth")
+                        ? row.growth
+                        : row.ent;
+                    return (
+                      <td key={p.id} className="px-5 py-3.5">
+                        {included ? (
+                          <Check className="size-4 text-success" aria-label="Included" />
+                        ) : (
+                          <span className="text-muted-foreground" aria-label="Not included">
+                            —
+                          </span>
+                        )}
+                      </td>
+                    );
+                  })}
                 </tr>
               ))}
             </tbody>

@@ -5,6 +5,7 @@ namespace App\Repositories\Eloquent;
 use App\Models\Order;
 use App\Repositories\Contracts\OrderRepositoryContract;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 class OrderRepository extends BaseRepository implements OrderRepositoryContract
 {
@@ -44,6 +45,15 @@ class OrderRepository extends BaseRepository implements OrderRepositoryContract
             ->with($relations)
             ->orderBy('created_at', 'desc')
             ->get();
+    }
+
+    public function paginateByStatus(string $status, int $perPage = 20, array $relations = []): LengthAwarePaginator
+    {
+        return $this->model
+            ->where('status', $status)
+            ->with($relations)
+            ->orderBy('created_at', 'desc')
+            ->paginate($perPage);
     }
 
     public function filterByDateRange(string $from, string $to, array $relations = []): Collection

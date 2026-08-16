@@ -2,10 +2,9 @@
 
 namespace App\DTO\Response\Report;
 
-use App\DTO\BaseDTO;
 use App\Models\Report;
 
-class ReportResponseDTO extends BaseDTO
+class ReportResponseDTO
 {
     public function __construct(
         public readonly int $id,
@@ -38,5 +37,23 @@ class ReportResponseDTO extends BaseDTO
             created_at: $report->created_at->toISOString(),
             updated_at: $report->updated_at->toISOString(),
         );
+    }
+
+    public function toArray(): array
+    {
+        return [
+            'id' => $this->id,
+            'report_code' => $this->report_code,
+            'name' => $this->name,
+            'format' => $this->format,
+            'status' => $this->status,
+            'scope' => $this->scope,
+            'period' => $this->period,
+            'file_url' => $this->file_url,
+            'requested_by' => $this->requested_by,
+            'requester_name' => $this->requester_name,
+            'created_at' => $this->created_at,
+            'updated_at' => $this->updated_at,
+        ];
     }
 }

@@ -10,6 +10,7 @@ import {
 import { useEffect, type ReactNode } from "react";
 import { Toaster } from "@/components/ui/sonner";
 import { RoleProvider } from "@/components/providers/role-provider";
+import { AuthProvider } from "@/lib/auth/auth-context";
 import { ErrorState } from "@/components/shared/error-state";
 
 import appCss from "../styles.css?url";
@@ -78,7 +79,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:title", content: "TwinTech — Retail OS for computer stores" },
       {
         property: "og:description",
-        content: "Sales, inventory, repair workflows, warranties and ABA PayWay payments in one platform.",
+        content:
+          "Sales, inventory, repair workflows, warranties and ABA PayWay payments in one platform.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -119,11 +121,13 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <RoleProvider>
-        {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-        <Outlet />
-        <Toaster position="top-right" richColors />
-      </RoleProvider>
+      <AuthProvider>
+        <RoleProvider>
+          {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+          <Outlet />
+          <Toaster position="top-right" richColors />
+        </RoleProvider>
+      </AuthProvider>
     </QueryClientProvider>
   );
 }

@@ -3,11 +3,13 @@ import { CreditCard, Receipt, Wallet } from "lucide-react";
 import { CustomerPage } from "@/components/dash/workspace-page";
 import { StatCard } from "@/components/shared/stat-card";
 import { StatusBadge } from "@/components/shared/status-badge";
-import { ChartCard, ChannelPieChart } from "@/components/shared/charts";
 import { DataTable, type Column } from "@/components/shared/data-table";
 import { Button } from "@/components/ui/button";
-import { channelSplit, currency, customerPayments, payWayPayments } from "@/lib/mock-data";
+import { Skeleton } from "@/components/ui/skeleton";
+import { usePayments } from "@/hooks/queries/use-payments";
+import { currency } from "@/lib/mock-data";
 import { seo } from "@/lib/seo";
+import type { Payment } from "@/types";
 
 export const Route = createFileRoute("/dashboard/payments")({
   head: seo(
@@ -17,33 +19,59 @@ export const Route = createFileRoute("/dashboard/payments")({
   component: CustomerPayments,
 });
 
-type Row = (typeof customerPayments)[number];
-
-const columns: Column<Row>[] = [
-  { key: "id", header: "Reference", render: (r) => <span className="font-mono text-xs font-medium text-foreground">{r.id}</span> },
-  { key: "order", header: "Order", render: (r) => <span className="text-muted-foreground">{r.order}</span> },
-  { key: "method", header: "Method", render: (r) => r.method },
-  { key: "at", header: "Date", render: (r) => <span className="text-muted-foreground">{r.at}</span> },
-  { key: "amount", header: "Amount", render: (r) => <span className="tabular-nums">{currency(r.amount)}</span> },
+const columns: Column<Payment>[] = [
+  {
+    key: "tran_id",
+    header: "Reference",
+    render: (r) => (
+      <span className="font-mono text-xs font-medium text-foreground">{r.tran_id}</span>
+    ),
+  },
+  {
+    key: "order_number",
+    header: "Order",
+    render: (r) => <span className="text-muted-foreground">{r.order_number ?? "—"}</span>,
+  },
+  {
+    key: "method",
+    header: "Method",
+    render: (r) => r.method.replace(/_/g, " "),
+  },
+  {
+    key: "captured_at",
+    header: "Date",
+    render: (r) => (
+      <span className="text-muted-foreground">
+        {r.captured_at ? new Date(r.captured_at).toLocaleDateString() : "—"}
+      </span>
+    ),
+  },
+  {
+    key: "amount",
+    header: "Amount",
+    render: (r) => <span className="tabular-nums">{currency(r.amount)}</span>,
+  },
   { key: "status", header: "Status", render: (r) => <StatusBadge status={r.status} /> },
   {
     key: "receipt",
     header: "Receipt",
     className: "text-right",
-    render: (r) => {
-      const tran = payWayPayments.find((p) => p.order === r.order)?.tran ?? payWayPayments[0].tran;
-      return (
-        <Button asChild variant="ghost" size="sm">
-          <Link to="/dashboard/receipt/$id" params={{ id: tran }}>
-            <Receipt /> View
-          </Link>
-        </Button>
-      );
-    },
+    render: (r) => (
+      <Button asChild variant="ghost" size="sm">
+        <Link to="/dashboard/receipt/$id" params={{ id: String(r.id) }}>
+          <Receipt /> View
+        </Link>
+      </Button>
+    ),
   },
 ];
 
 function CustomerPayments() {
+  const { data: payments, isLoading } = usePayments();
+
+  const settled = (payments ?? []).filter((p) => p.status === "settled");
+  const refunded = (payments ?? []).filter((p) => p.status === "refunded");
+
   return (
     <CustomerPage
       title="Payment history"
@@ -52,22 +80,46 @@ function CustomerPayments() {
       actions={<Button variant="outline">Manage payment methods</Button>}
     >
       <div className="grid gap-4 sm:grid-cols-3">
-        <StatCard label="Paid this year" value={currency(4297)} delta={14} hint="4 payments" icon={Wallet} tone="success" />
-        <StatCard label="Refunded" value={currency(3260)} hint="1 return" icon={CreditCard} tone="danger" />
-        <StatCard label="Saved methods" value="2" hint="ABA PayWay, KHQR" icon={CreditCard} />
+        <StatCard
+          label="Settled"
+          value={currency(settled.reduce((s, p) => s + p.amount, 0))}
+          hint={`${settled.length} payments`}
+          icon={Wallet}
+          tone="success"
+        />
+        <StatCard
+          label="Refunded"
+          value={currency(refunded.reduce((s, p) => s + p.amount, 0))}
+          hint={`${refunded.length} returns`}
+          icon={CreditCard}
+          tone="danger"
+        />
+        <StatCard
+          label="Pending"
+          value={String((payments ?? []).filter((p) => p.status === "pending").length)}
+          hint="Awaiting capture"
+          icon={CreditCard}
+        />
       </div>
-      <div className="grid gap-5 lg:grid-cols-[1fr_360px] lg:items-start">
+      {isLoading ? (
+        <div className="space-y-3">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <Skeleton key={i} className="h-14 w-full rounded-xl" />
+          ))}
+        </div>
+      ) : (
         <DataTable
-          rows={customerPayments}
+          rows={payments ?? []}
           columns={columns}
-          searchKeys={["id", "order", "method"]}
-          filter={{ label: "Status", key: "status", options: ["Settled", "Refunded"] }}
+          searchKeys={["tran_id", "order_number", "method"]}
+          filter={{
+            label: "Status",
+            key: "status",
+            options: ["pending", "settled", "refunded", "failed"],
+          }}
           rowKey="id"
         />
-        <ChartCard title="How you pay" description="Share of your payments by channel">
-          <ChannelPieChart data={channelSplit} />
-        </ChartCard>
-      </div>
+      )}
     </CustomerPage>
   );
 }

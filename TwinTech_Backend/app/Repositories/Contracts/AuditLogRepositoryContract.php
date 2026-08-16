@@ -4,7 +4,7 @@ namespace App\Repositories\Contracts;
 
 use Illuminate\Database\Eloquent\Collection;
 
-interface AuditLogRepositoryContract extends RepositoryContract
+interface AuditLogRepositoryContract extends BaseRepositoryContract
 {
     public function findByUser(int $userId, array $relations = []): Collection;
 

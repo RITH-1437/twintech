@@ -7,6 +7,8 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { seo } from "@/lib/seo";
+import { useAuth } from "@/lib/auth/auth-context";
+import { ApiError } from "@/lib/api/client";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/login")({
@@ -20,7 +22,32 @@ export const Route = createFileRoute("/login")({
 function LoginPage() {
   const [show, setShow] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState<string | null>(null);
   const navigate = useNavigate();
+  const { login } = useAuth();
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setLoading(true);
+    setError(null);
+    try {
+      await login({ email, password });
+      toast.success("Signed in successfully");
+      navigate({ to: "/dashboard" });
+    } catch (err) {
+      if (err instanceof ApiError) {
+        setError(err.message);
+        toast.error(err.message);
+      } else {
+        setError("Unable to sign in. Please try again.");
+        toast.error("Unable to sign in. Please try again.");
+      }
+    } finally {
+      setLoading(false);
+    }
+  }
 
   return (
     <AuthLayout
@@ -35,21 +62,22 @@ function LoginPage() {
         </>
       }
     >
-      <form
-        className="grid gap-4"
-        onSubmit={(e) => {
-          e.preventDefault();
-          setLoading(true);
-          setTimeout(() => {
-            setLoading(false);
-            toast.success("Signed in as demo customer");
-            navigate({ to: "/dashboard" });
-          }, 800);
-        }}
-      >
+      <form className="grid gap-4" onSubmit={handleSubmit}>
+        {error && (
+          <div className="rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive">
+            {error}
+          </div>
+        )}
         <div className="grid gap-2">
           <Label htmlFor="email">Email</Label>
-          <Input id="email" type="email" required defaultValue="sokha@twintech.dev" />
+          <Input
+            id="email"
+            type="email"
+            required
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="you@store.com"
+          />
         </div>
         <div className="grid gap-2">
           <div className="flex items-center justify-between">
@@ -59,7 +87,15 @@ function LoginPage() {
             </Link>
           </div>
           <div className="relative">
-            <Input id="password" type={show ? "text" : "password"} required defaultValue="demo1234" className="pr-10" />
+            <Input
+              id="password"
+              type={show ? "text" : "password"}
+              required
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="••••••••"
+              className="pr-10"
+            />
             <button
               type="button"
               onClick={() => setShow((v) => !v)}
@@ -76,9 +112,6 @@ function LoginPage() {
         <Button type="submit" size="lg" disabled={loading}>
           {loading && <Loader2 className="animate-spin" />}
           {loading ? "Signing in…" : "Sign in"}
-        </Button>
-        <Button variant="outline" size="lg" type="button" asChild>
-          <Link to="/admin">Continue to admin demo</Link>
         </Button>
       </form>
     </AuthLayout>

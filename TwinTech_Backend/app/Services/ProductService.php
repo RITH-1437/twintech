@@ -84,7 +84,7 @@ class ProductService extends BaseService
             throw new NotFoundException('Product not found');
         }
 
-        return $product;
+        return $product->load(['category', 'spec', 'images']);
     }
 
     public function create(ProductRequestDTO $dto): Product

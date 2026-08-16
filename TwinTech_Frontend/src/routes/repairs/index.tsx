@@ -18,6 +18,10 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { services, timeline } from "@/lib/mock-data";
+import { useServices } from "@/hooks/queries/use-products";
+import { useCreateRepairJob } from "@/hooks/queries/use-repairs";
+import { useAuth } from "@/lib/auth/auth-context";
+import { ApiError } from "@/lib/api/client";
 import { seo } from "@/lib/seo";
 import { toast } from "sonner";
 
@@ -34,6 +38,48 @@ const steps = ["Device details", "Service type", "Drop-off", "Confirm"];
 function RepairsPage() {
   const [step, setStep] = useState(0);
   const [ticket, setTicket] = useState("");
+  const { data: catalogue } = useServices();
+  const createJob = useCreateRepairJob();
+  const { user, status: authStatus } = useAuth();
+
+  const displayServices = (catalogue?.length ? catalogue : services).map((s) => ({
+    id: String(s.id),
+    title: s.title,
+    price: "price" in s && typeof s.price === "number" ? s.price : null,
+    turnaround: "turnaround" in s ? s.turnaround : "time" in s ? s.time : null,
+    sla: "sla" in s ? s.sla : null,
+    description: "description" in s ? s.description : "desc" in s ? s.desc : "",
+  }));
+
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (step < steps.length - 1) {
+      setStep(step + 1);
+      return;
+    }
+    if (authStatus !== "authenticated" || !user) {
+      toast.error("Please sign in to book a repair");
+      return;
+    }
+    const form = new FormData(e.currentTarget);
+    try {
+      const job = await createJob.mutateAsync({
+        customer_id: user.id,
+        device_label: String(form.get("device") ?? ""),
+        serial: String(form.get("serial") ?? "") || undefined,
+        issue: String(form.get("issue") ?? ""),
+        priority: "normal",
+      });
+      setTicket(job.job_number);
+      toast.success("Repair booked — tracking link sent by SMS");
+    } catch (err) {
+      if (err instanceof ApiError) {
+        toast.error(err.message);
+      } else {
+        toast.error("Booking failed. Please try again.");
+      }
+    }
+  }
 
   return (
     <SiteLayout>
@@ -47,8 +93,8 @@ function RepairsPage() {
               Repairs with a timeline you can watch
             </h1>
             <p className="mt-5 max-w-lg text-base leading-relaxed text-muted-foreground">
-              Board-level expertise, genuine parts and a status page for every job. Average turnaround
-              is 1.8 days across 6,400 completed repairs.
+              Board-level expertise, genuine parts and a status page for every job. Average
+              turnaround is 1.8 days across 6,400 completed repairs.
             </p>
             <div className="mt-7 flex flex-wrap gap-3">
               <Button variant="hero" size="lg" asChild>
@@ -78,16 +124,20 @@ function RepairsPage() {
           description="Each service includes diagnostics, a written report and a 90-day repair warranty."
         />
         <div className="mt-12 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-          {services.map((s) => (
+          {displayServices.map((s) => (
             <article key={s.id} className="surface-panel hover-lift flex h-full flex-col p-6">
               <div className="flex items-center justify-between gap-3">
-                <Badge variant="soft">{s.price}</Badge>
+                <Badge variant="soft">
+                  {s.price !== null ? `from $${s.price}` : "Quote on request"}
+                </Badge>
                 <span className="flex items-center gap-1 text-xs text-muted-foreground">
-                  <Clock className="size-3.5" /> {s.time}
+                  <Clock className="size-3.5" /> {s.turnaround ?? s.sla ?? "—"}
                 </span>
               </div>
               <h3 className="mt-4 text-base font-semibold text-foreground">{s.title}</h3>
-              <p className="mt-2 flex-1 text-sm leading-relaxed text-muted-foreground">{s.desc}</p>
+              <p className="mt-2 flex-1 text-sm leading-relaxed text-muted-foreground">
+                {s.description}
+              </p>
               <Button variant="ghost" size="sm" className="mt-4 self-start px-0" asChild>
                 <a href="#booking">
                   Book this service <ArrowRight />
@@ -127,18 +177,7 @@ function RepairsPage() {
               ))}
             </ol>
 
-            <form
-              className="grid gap-4 sm:grid-cols-2"
-              onSubmit={(e) => {
-                e.preventDefault();
-                if (step < steps.length - 1) {
-                  setStep(step + 1);
-                  return;
-                }
-                setTicket(`RPR-${Math.floor(2500 + Math.random() * 400)}`);
-                toast.success("Repair booked — tracking link sent by SMS");
-              }}
-            >
+            <form className="grid gap-4 sm:grid-cols-2" onSubmit={handleSubmit}>
               {step === 0 && (
                 <>
                   <div className="grid gap-2">
@@ -151,7 +190,12 @@ function RepairsPage() {
                   </div>
                   <div className="grid gap-2 sm:col-span-2">
                     <Label htmlFor="issue">Describe the issue</Label>
-                    <Textarea id="issue" rows={3} required placeholder="Screen flickers after 10 minutes…" />
+                    <Textarea
+                      id="issue"
+                      rows={3}
+                      required
+                      placeholder="Screen flickers after 10 minutes…"
+                    />
                   </div>
                   <div className="grid gap-2 sm:col-span-2">
                     <Label htmlFor="photos">Photos (optional)</Label>
@@ -160,9 +204,19 @@ function RepairsPage() {
                       className="flex cursor-pointer flex-col items-center gap-1.5 rounded-xl border border-dashed border-border bg-muted/40 px-4 py-7 text-center transition-colors hover:bg-muted"
                     >
                       <Upload className="size-5 text-muted-foreground" />
-                      <span className="text-sm font-medium text-foreground">Upload device photos</span>
-                      <span className="text-xs text-muted-foreground">PNG or JPG up to 10MB each</span>
-                      <input id="photos" type="file" multiple accept="image/*" className="sr-only" />
+                      <span className="text-sm font-medium text-foreground">
+                        Upload device photos
+                      </span>
+                      <span className="text-xs text-muted-foreground">
+                        PNG or JPG up to 10MB each
+                      </span>
+                      <input
+                        id="photos"
+                        type="file"
+                        multiple
+                        accept="image/*"
+                        className="sr-only"
+                      />
                     </label>
                   </div>
                 </>
@@ -176,9 +230,9 @@ function RepairsPage() {
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
-                        {services.map((s) => (
-                          <SelectItem key={s.id} value={s.id}>
-                            {s.title} · {s.price}
+                        {displayServices.map((s) => (
+                          <SelectItem key={s.id} value={String(s.id)}>
+                            {s.title} · {s.price !== null ? `$${s.price}` : "Quote"}
                           </SelectItem>
                         ))}
                       </SelectContent>
@@ -323,7 +377,9 @@ function RepairsPage() {
             </div>
           </div>
           <div className="surface-panel p-6">
-            <h3 className="mb-6 text-sm font-semibold text-foreground">Repair progress · RPR-2481</h3>
+            <h3 className="mb-6 text-sm font-semibold text-foreground">
+              Repair progress · RPR-2481
+            </h3>
             <RepairTimeline steps={timeline} />
           </div>
         </div>

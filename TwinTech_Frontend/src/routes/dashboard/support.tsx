@@ -5,8 +5,9 @@ import { StatCard } from "@/components/shared/stat-card";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { DataTable, type Column } from "@/components/shared/data-table";
 import { Button } from "@/components/ui/button";
-import { supportTickets } from "@/lib/mock-data";
+import { useMySupportTickets } from "@/hooks/queries/use-customer";
 import { seo } from "@/lib/seo";
+import type { SupportTicket } from "@/types";
 
 export const Route = createFileRoute("/dashboard/support")({
   head: seo(
@@ -16,22 +17,43 @@ export const Route = createFileRoute("/dashboard/support")({
   component: CustomerSupport,
 });
 
-type Row = (typeof supportTickets)[number];
-
-const columns: Column<Row>[] = [
-  { key: "id", header: "Ticket", render: (r) => <span className="font-medium text-foreground">{r.id}</span> },
+const columns: Column<SupportTicket>[] = [
+  {
+    key: "ticket_code",
+    header: "Ticket",
+    render: (r) => <span className="font-medium text-foreground">{r.ticket_code}</span>,
+  },
   { key: "subject", header: "Subject", render: (r) => r.subject },
-  { key: "channel", header: "Channel", render: (r) => <span className="text-muted-foreground">{r.channel}</span> },
-  { key: "agent", header: "Agent", render: (r) => r.agent },
-  { key: "opened", header: "Opened", render: (r) => <span className="text-muted-foreground">{r.opened}</span> },
+  {
+    key: "channel",
+    header: "Channel",
+    render: (r) => <span className="text-muted-foreground">{r.channel}</span>,
+  },
+  {
+    key: "assigned_agent_name",
+    header: "Agent",
+    render: (r) => r.assigned_agent_name ?? "—",
+  },
+  {
+    key: "opened_at",
+    header: "Opened",
+    render: (r) => (
+      <span className="text-muted-foreground">
+        {r.opened_at ? new Date(r.opened_at).toLocaleDateString() : "—"}
+      </span>
+    ),
+  },
   { key: "status", header: "Status", render: (r) => <StatusBadge status={r.status} /> },
 ];
 
 function CustomerSupport() {
+  const { data: tickets, isLoading } = useMySupportTickets();
+  const rows = tickets ?? [];
+
   return (
     <CustomerPage
       title="Support tickets"
-      description="Average first response time: 42 minutes during business hours."
+      description="Track your support requests across every channel."
       actions={
         <Button asChild>
           <Link to="/contact">New ticket</Link>
@@ -39,16 +61,44 @@ function CustomerSupport() {
       }
     >
       <div className="grid gap-4 sm:grid-cols-3">
-        <StatCard label="Open tickets" value="1" hint="Being worked on" icon={MessageSquare} tone="warning" />
-        <StatCard label="Resolved" value="2" delta={100} hint="Last 30 days" icon={MessageSquare} tone="success" />
-        <StatCard label="Avg response" value="42m" delta={-18} hint="Faster than target" icon={MessageSquare} />
+        <StatCard
+          label="Open tickets"
+          value={String(
+            rows.filter((t) => ["open", "pending", "processing"].includes(t.status)).length,
+          )}
+          hint="Being worked on"
+          icon={MessageSquare}
+          tone="warning"
+        />
+        <StatCard
+          label="Resolved"
+          value={String(
+            rows.filter((t) => ["resolved", "closed", "completed"].includes(t.status)).length,
+          )}
+          hint="All time"
+          icon={MessageSquare}
+          tone="success"
+        />
+        <StatCard
+          label="Total tickets"
+          value={String(rows.length)}
+          hint="All time"
+          icon={MessageSquare}
+        />
       </div>
       <DataTable
-        rows={supportTickets}
+        rows={rows}
         columns={columns}
-        searchKeys={["id", "subject", "agent"]}
-        filter={{ label: "Status", key: "status", options: ["Processing", "Approved", "Completed"] }}
+        searchKeys={["ticket_code", "subject", "channel"]}
+        filter={{
+          label: "Status",
+          key: "status",
+          options: ["open", "pending", "resolved", "closed"],
+        }}
         rowKey="id"
+        pageSize={10}
+        loading={isLoading}
+        recordLabel="tickets"
       />
     </CustomerPage>
   );

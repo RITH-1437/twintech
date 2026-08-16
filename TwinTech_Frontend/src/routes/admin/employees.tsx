@@ -6,8 +6,9 @@ import { StatusBadge } from "@/components/shared/status-badge";
 import { DataTable, type Column } from "@/components/shared/data-table";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { employees } from "@/lib/mock-data";
+import { useAdminEmployees } from "@/hooks/queries/use-admin";
 import { seo } from "@/lib/seo";
+import type { Employee } from "@/types";
 
 export const Route = createFileRoute("/admin/employees")({
   head: seo(
@@ -17,18 +18,41 @@ export const Route = createFileRoute("/admin/employees")({
   component: AdminEmployees,
 });
 
-type Row = (typeof employees)[number];
-
-const columns: Column<Row>[] = [
-  { key: "name", header: "Employee", render: (r) => <span className="font-medium text-foreground">{r.name}</span> },
-  { key: "role", header: "Role", render: (r) => r.role },
-  { key: "team", header: "Team", render: (r) => <Badge variant="soft">{r.team}</Badge> },
-  { key: "jobs", header: "Jobs closed", render: (r) => <span className="tabular-nums">{r.jobs}</span> },
-  { key: "rating", header: "Rating", render: (r) => <span className="tabular-nums">{r.rating}</span> },
+const columns: Column<Employee>[] = [
+  {
+    key: "profile",
+    header: "Employee",
+    render: (r) => (
+      <span className="font-medium text-foreground">{r.profile?.full_name ?? r.employee_code}</span>
+    ),
+  },
+  {
+    key: "job_title",
+    header: "Role",
+    render: (r) => r.job_title ?? "—",
+  },
+  {
+    key: "team",
+    header: "Team",
+    render: (r) => (r.team ? <Badge variant="soft">{r.team}</Badge> : "—"),
+  },
+  {
+    key: "jobs_completed",
+    header: "Jobs closed",
+    render: (r) => <span className="tabular-nums">{r.jobs_completed}</span>,
+  },
+  {
+    key: "rating",
+    header: "Rating",
+    render: (r) => <span className="tabular-nums">{r.rating ?? "—"}</span>,
+  },
   { key: "status", header: "Status", render: (r) => <StatusBadge status={r.status} /> },
 ];
 
 function AdminEmployees() {
+  const { data, isLoading } = useAdminEmployees({ per_page: 20 });
+  const rows = data?.data ?? [];
+
   return (
     <AdminPage
       title="Employees & roles"
@@ -37,16 +61,35 @@ function AdminEmployees() {
       actions={<Button>Invite employee</Button>}
     >
       <div className="grid gap-4 sm:grid-cols-3">
-        <StatCard label="Staff accounts" value={String(employees.length)} hint="4 active" icon={Users} />
-        <StatCard label="Roles defined" value="6" hint="Least-privilege defaults" icon={UserCog} />
-        <StatCard label="2FA enabled" value="100%" delta={20} hint="Enforced org-wide" icon={ShieldCheck} tone="success" />
+        <StatCard
+          label="Staff accounts"
+          value={String(data?.meta.total ?? 0)}
+          hint="All time"
+          icon={Users}
+        />
+        <StatCard
+          label="Active"
+          value={String(rows.filter((e) => e.status === "active").length)}
+          hint="On this page"
+          icon={UserCog}
+        />
+        <StatCard
+          label="On leave"
+          value={String(rows.filter((e) => e.status === "on_leave").length)}
+          hint="On this page"
+          icon={ShieldCheck}
+          tone="success"
+        />
       </div>
       <DataTable
-        rows={employees}
+        rows={rows}
         columns={columns}
-        searchKeys={["name", "role", "team"]}
-        filter={{ label: "Team", key: "team", options: ["Repairs", "Warehouse", "Retail"] }}
+        searchKeys={["employee_code", "job_title", "team"]}
+        filter={{ label: "Status", key: "status", options: ["active", "on_leave", "inactive"] }}
         rowKey="id"
+        pageSize={10}
+        loading={isLoading}
+        recordLabel="employees"
       />
     </AdminPage>
   );

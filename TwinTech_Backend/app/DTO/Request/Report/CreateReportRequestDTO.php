@@ -2,9 +2,9 @@
 
 namespace App\DTO\Request\Report;
 
-use App\DTO\BaseDTO;
+use Illuminate\Http\Request;
 
-class CreateReportRequestDTO extends BaseDTO
+class CreateReportRequestDTO
 {
     public function __construct(
         public readonly string $name,
@@ -12,6 +12,16 @@ class CreateReportRequestDTO extends BaseDTO
         public readonly ?string $scope = null,
         public readonly ?string $period = null,
     ) {}
+
+    public static function fromRequest(Request $request): self
+    {
+        return new self(
+            name: (string) $request->input('name'),
+            format: (string) $request->input('format'),
+            scope: $request->input('scope'),
+            period: $request->input('period'),
+        );
+    }
 
     public static function rules(): array
     {

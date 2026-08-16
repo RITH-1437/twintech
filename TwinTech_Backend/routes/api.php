@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\AnalyticsController;
 use App\Http\Controllers\Api\AuditLogController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BlogPostController;
@@ -93,9 +94,9 @@ Route::middleware('auth:api')->group(function () {
     });
 });
 
+Route::get('stores', [StoreController::class, 'index']);
+Route::get('stores/{id}', [StoreController::class, 'show']);
 Route::middleware('auth:api')->group(function () {
-    Route::get('stores', [StoreController::class, 'index']);
-    Route::get('stores/{id}', [StoreController::class, 'show']);
     Route::get('stores/{id}/employees', [StoreController::class, 'employees'])->middleware('role:manager,owner');
     Route::middleware('role:owner')->group(function () {
         Route::post('stores', [StoreController::class, 'store']);
@@ -652,4 +653,9 @@ Route::middleware(['auth:api', 'role:owner'])->group(function () {
     Route::get('audit-logs/{id}', [AuditLogController::class, 'show']);
     Route::get('audit-logs/user/{userId}', [AuditLogController::class, 'getUserActivity']);
     Route::get('audit-logs/entity/{type}/{id}', [AuditLogController::class, 'getEntityHistory']);
+});
+
+// Analytics
+Route::middleware(['auth:api', 'role:manager,owner'])->group(function () {
+    Route::get('analytics/summary', [AnalyticsController::class, 'summary']);
 });

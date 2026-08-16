@@ -12,6 +12,7 @@ use App\Repositories\Contracts\InventoryItemRepositoryContract;
 use App\Repositories\Contracts\ProductRepositoryContract;
 use App\Repositories\Contracts\WarehouseRepositoryContract;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 class InventoryItemService extends BaseService
 {
@@ -28,6 +29,11 @@ class InventoryItemService extends BaseService
     public function all(): Collection
     {
         return $this->repository->all(['product', 'warehouse']);
+    }
+
+    public function paginate(int $perPage = 20): LengthAwarePaginator
+    {
+        return $this->repository->paginate($perPage, ['*'], ['product', 'warehouse']);
     }
 
     public function show(int $id): InventoryItem

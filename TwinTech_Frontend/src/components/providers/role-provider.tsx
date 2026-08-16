@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
-import { can, roleMeta, type Permission, type Role } from "@/lib/roles";
+import { can, roleMeta, roleOrder, type Permission, type Role } from "@/lib/roles";
+import { useAuth } from "@/lib/auth/auth-context";
 
 const STORAGE_KEY = "twintech.role";
 
@@ -17,13 +18,27 @@ function isRole(value: string | null): value is Role {
   return !!value && value in roleMeta;
 }
 
+function highestRole(roles: Role[]): Role | null {
+  for (const r of roleOrder) {
+    if (roles.includes(r)) return r;
+  }
+  return null;
+}
+
 export function RoleProvider({ children }: { children: ReactNode }) {
+  const { roles: authRoles, status } = useAuth();
   const [role, setRoleState] = useState<Role>("owner");
 
   useEffect(() => {
+    if (status !== "authenticated") return;
     const stored = window.localStorage.getItem(STORAGE_KEY);
-    if (isRole(stored)) setRoleState(stored);
-  }, []);
+    if (isRole(stored)) {
+      setRoleState(stored);
+      return;
+    }
+    const derived = highestRole(authRoles);
+    if (derived) setRoleState(derived);
+  }, [authRoles, status]);
 
   const setRole = useCallback((next: Role) => {
     setRoleState(next);

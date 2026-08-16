@@ -1,11 +1,14 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { MailCheck } from "lucide-react";
+import { Loader2, MailCheck } from "lucide-react";
 import { AuthLayout } from "@/components/site/auth-layout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { seo } from "@/lib/seo";
+import { useAuth } from "@/lib/auth/auth-context";
+import { ApiError } from "@/lib/api/client";
+import { toast } from "sonner";
 
 export const Route = createFileRoute("/forgot-password")({
   head: seo(
@@ -17,6 +20,32 @@ export const Route = createFileRoute("/forgot-password")({
 
 function ForgotPasswordPage() {
   const [sent, setSent] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const { forgotPassword } = useAuth();
+
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const form = new FormData(e.currentTarget);
+    const email = String(form.get("femail") ?? "");
+    setLoading(true);
+    setError(null);
+    try {
+      await forgotPassword({ email });
+      setSent(true);
+      toast.success("Password reset link sent");
+    } catch (err) {
+      if (err instanceof ApiError) {
+        setError(err.message);
+        toast.error(err.message);
+      } else {
+        setError("Unable to send reset link. Please try again.");
+        toast.error("Unable to send reset link. Please try again.");
+      }
+    } finally {
+      setLoading(false);
+    }
+  }
 
   return (
     <AuthLayout
@@ -43,19 +72,19 @@ function ForgotPasswordPage() {
           </Button>
         </div>
       ) : (
-        <form
-          className="grid gap-4"
-          onSubmit={(e) => {
-            e.preventDefault();
-            setSent(true);
-          }}
-        >
+        <form className="grid gap-4" onSubmit={handleSubmit}>
+          {error && (
+            <div className="rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive">
+              {error}
+            </div>
+          )}
           <div className="grid gap-2">
             <Label htmlFor="femail">Email</Label>
-            <Input id="femail" type="email" required placeholder="you@store.com" />
+            <Input id="femail" name="femail" type="email" required placeholder="you@store.com" />
           </div>
-          <Button type="submit" size="lg">
-            Send reset link
+          <Button type="submit" size="lg" disabled={loading}>
+            {loading && <Loader2 className="animate-spin" />}
+            {loading ? "Sending…" : "Send reset link"}
           </Button>
         </form>
       )}

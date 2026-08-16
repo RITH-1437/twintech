@@ -5,8 +5,9 @@ import { StatCard } from "@/components/shared/stat-card";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { DataTable, type Column } from "@/components/shared/data-table";
 import { Button } from "@/components/ui/button";
-import { customerWarranty } from "@/lib/mock-data";
+import { useMyWarranties } from "@/hooks/queries/use-customer";
 import { seo } from "@/lib/seo";
+import type { Warranty } from "@/types";
 
 export const Route = createFileRoute("/dashboard/warranty")({
   head: seo(
@@ -16,18 +17,50 @@ export const Route = createFileRoute("/dashboard/warranty")({
   component: CustomerWarrantyPage,
 });
 
-type Row = (typeof customerWarranty)[number];
-
-const columns: Column<Row>[] = [
-  { key: "id", header: "Claim ref", render: (r) => <span className="font-medium text-foreground">{r.id}</span> },
-  { key: "device", header: "Device", render: (r) => r.device },
-  { key: "serial", header: "Serial", render: (r) => <span className="font-mono text-xs text-muted-foreground">{r.serial}</span> },
-  { key: "purchased", header: "Purchased", render: (r) => <span className="text-muted-foreground">{r.purchased}</span> },
-  { key: "coverage", header: "Coverage", render: (r) => r.coverage },
-  { key: "status", header: "Status", render: (r) => <StatusBadge status={r.status} /> },
+const columns: Column<Warranty>[] = [
+  {
+    key: "device_label",
+    header: "Device",
+    render: (r) => <span className="font-medium text-foreground">{r.device_label}</span>,
+  },
+  {
+    key: "serial",
+    header: "Serial",
+    render: (r) => (
+      <span className="font-mono text-xs text-muted-foreground">{r.serial ?? "—"}</span>
+    ),
+  },
+  {
+    key: "purchased_at",
+    header: "Purchased",
+    render: (r) => (
+      <span className="text-muted-foreground">
+        {r.purchased_at ? new Date(r.purchased_at).toLocaleDateString() : "—"}
+      </span>
+    ),
+  },
+  {
+    key: "covered_until",
+    header: "Coverage until",
+    render: (r) => (
+      <span className="text-muted-foreground">
+        {r.covered_until ? new Date(r.covered_until).toLocaleDateString() : "—"}
+      </span>
+    ),
+  },
+  {
+    key: "status",
+    header: "Status",
+    render: (r) => (
+      <StatusBadge status={r.is_expired ? "Expired" : r.is_active ? "Active" : r.status} />
+    ),
+  },
 ];
 
 function CustomerWarrantyPage() {
+  const { data: warranties, isLoading } = useMyWarranties();
+  const rows = warranties ?? [];
+
   return (
     <CustomerPage
       title="Warranty"
@@ -35,11 +68,42 @@ function CustomerWarrantyPage() {
       actions={<Button>File a claim</Button>}
     >
       <div className="grid gap-4 sm:grid-cols-3">
-        <StatCard label="Devices covered" value="2" hint="Of 3 registered" icon={ShieldCheck} tone="success" />
-        <StatCard label="Expiring soon" value="0" hint="Next 90 days" icon={ShieldCheck} />
-        <StatCard label="Expired" value="1" hint="Renew available" icon={ShieldCheck} tone="warning" />
+        <StatCard
+          label="Devices covered"
+          value={String(rows.filter((w) => w.is_active && !w.is_expired).length)}
+          hint="Active coverage"
+          icon={ShieldCheck}
+          tone="success"
+        />
+        <StatCard
+          label="Expiring soon"
+          value={String(
+            rows.filter((w) => {
+              if (!w.covered_until || w.is_expired) return false;
+              const days = (new Date(w.covered_until).getTime() - Date.now()) / 86400000;
+              return days <= 90;
+            }).length,
+          )}
+          hint="Next 90 days"
+          icon={ShieldCheck}
+        />
+        <StatCard
+          label="Expired"
+          value={String(rows.filter((w) => w.is_expired).length)}
+          hint="Renew available"
+          icon={ShieldCheck}
+          tone="warning"
+        />
       </div>
-      <DataTable rows={customerWarranty} columns={columns} searchKeys={["device", "serial", "id"]} rowKey="id" />
+      <DataTable
+        rows={rows}
+        columns={columns}
+        searchKeys={["device_label", "serial", "product_name"]}
+        rowKey="id"
+        pageSize={10}
+        loading={isLoading}
+        recordLabel="warranties"
+      />
     </CustomerPage>
   );
 }

@@ -5,7 +5,7 @@ namespace App\Repositories\Contracts;
 use App\Models\Report;
 use Illuminate\Database\Eloquent\Collection;
 
-interface ReportRepositoryContract extends RepositoryContract
+interface ReportRepositoryContract extends BaseRepositoryContract
 {
     public function findByReportCode(string $reportCode, array $relations = []): ?Report;
 
