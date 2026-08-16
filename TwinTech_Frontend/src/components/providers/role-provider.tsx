@@ -10,6 +10,7 @@ type RoleContextValue = {
   setRole: (role: Role) => void;
   can: (permission?: Permission | null) => boolean;
   label: string;
+  availableRoles: Role[];
 };
 
 const RoleContext = createContext<RoleContextValue | null>(null);
@@ -29,21 +30,31 @@ export function RoleProvider({ children }: { children: ReactNode }) {
   const { roles: authRoles, status } = useAuth();
   const [role, setRoleState] = useState<Role>("owner");
 
+  const availableRoles = useMemo<Role[]>(() => {
+    if (status !== "authenticated") return [];
+    const derived = authRoles.filter((r): r is Role => isRole(r));
+    return derived.length > 0 ? derived : ["customer"];
+  }, [authRoles, status]);
+
   useEffect(() => {
     if (status !== "authenticated") return;
     const stored = window.localStorage.getItem(STORAGE_KEY);
-    if (isRole(stored)) {
+    if (isRole(stored) && availableRoles.includes(stored)) {
       setRoleState(stored);
       return;
     }
-    const derived = highestRole(authRoles);
+    const derived = highestRole(availableRoles);
     if (derived) setRoleState(derived);
-  }, [authRoles, status]);
+  }, [availableRoles, status]);
 
-  const setRole = useCallback((next: Role) => {
-    setRoleState(next);
-    window.localStorage.setItem(STORAGE_KEY, next);
-  }, []);
+  const setRole = useCallback(
+    (next: Role) => {
+      if (!availableRoles.includes(next)) return;
+      setRoleState(next);
+      window.localStorage.setItem(STORAGE_KEY, next);
+    },
+    [availableRoles],
+  );
 
   const value = useMemo<RoleContextValue>(
     () => ({
@@ -51,8 +62,9 @@ export function RoleProvider({ children }: { children: ReactNode }) {
       setRole,
       can: (permission) => can(role, permission),
       label: roleMeta[role].label,
+      availableRoles,
     }),
-    [role, setRole],
+    [role, setRole, availableRoles],
   );
 
   return <RoleContext.Provider value={value}>{children}</RoleContext.Provider>;

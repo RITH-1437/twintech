@@ -27,6 +27,8 @@ import {
 import { currency } from "@/lib/mock-data";
 import { ApiError, resolveMediaUrl } from "@/lib/api/client";
 import {
+  categoriesQueryOptions,
+  productsQueryOptions,
   useCategories,
   useCreateProduct,
   useDeleteProduct,
@@ -48,6 +50,11 @@ export const Route = createFileRoute("/admin/products")({
     "Products — TwinTech Admin",
     "Manage the TwinTech catalogue: pricing, SKUs, categories, stock levels and storefront visibility.",
   ),
+  loader: ({ context }) =>
+    Promise.all([
+      context.queryClient.ensureQueryData(productsQueryOptions({ per_page: 100 })),
+      context.queryClient.ensureQueryData(categoriesQueryOptions()),
+    ]),
   component: AdminProducts,
 });
 
@@ -76,7 +83,11 @@ const columns: Column<Product>[] = [
     key: "rating_avg",
     header: "Rating",
     render: (r) => (
-      <span className="tabular-nums">{r.rating_avg !== null ? r.rating_avg.toFixed(1) : "—"}</span>
+      <span className="tabular-nums">
+        {r.rating_avg !== null && r.rating_avg !== undefined
+          ? Number(r.rating_avg).toFixed(1)
+          : "—"}
+      </span>
     ),
   },
   {

@@ -53,7 +53,7 @@ export function DashShell({
   const { open, setOpen } = useGlobalSearch();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const navigate = useNavigate();
-  const { role, setRole, can, label } = useRole();
+  const { role, setRole, can, label, availableRoles } = useRole();
   const { user: authUser, profile, status, logout } = useAuth();
   const permission = permissionForPath(pathname);
   const allowed = can(permission);
@@ -64,7 +64,7 @@ export function DashShell({
     initials: initialsOf(profile?.full_name ?? authUser?.name ?? "TwinTech User"),
   };
 
-  if (status === "loading") {
+  if (status === "loading" && typeof window !== "undefined") {
     return (
       <div className="flex min-h-screen items-center justify-center bg-background">
         <div className="w-full max-w-sm space-y-4 p-6">
@@ -76,7 +76,7 @@ export function DashShell({
     );
   }
 
-  if (status === "unauthenticated") {
+  if (status === "unauthenticated" && typeof window !== "undefined") {
     void navigate({ to: "/login" });
     return null;
   }
@@ -138,24 +138,43 @@ export function DashShell({
                 <DropdownMenuContent align="end" className="w-72">
                   <DropdownMenuLabel>Active role</DropdownMenuLabel>
                   <DropdownMenuSeparator />
-                  {roleOrder.map((r) => (
-                    <DropdownMenuItem
-                      key={r}
-                      className="flex-col items-start gap-0.5 py-2.5"
-                      onSelect={() => {
-                        setRole(r);
-                        toast.success(`Now browsing as ${roleMeta[r].label}`);
-                      }}
-                    >
-                      <span className="flex w-full items-center gap-2 text-sm font-medium">
-                        {roleMeta[r].label}
-                        {r === role && <Check className="ml-auto size-3.5 text-primary" />}
-                      </span>
-                      <span className="text-xs text-muted-foreground">
-                        {roleMeta[r].description}
-                      </span>
-                    </DropdownMenuItem>
-                  ))}
+                  {availableRoles.length > 0
+                    ? availableRoles.map((r) => (
+                        <DropdownMenuItem
+                          key={r}
+                          className="flex-col items-start gap-0.5 py-2.5"
+                          onSelect={() => {
+                            setRole(r);
+                            toast.success(`Now browsing as ${roleMeta[r].label}`);
+                          }}
+                        >
+                          <span className="flex w-full items-center gap-2 text-sm font-medium">
+                            {roleMeta[r].label}
+                            {r === role && <Check className="ml-auto size-3.5 text-primary" />}
+                          </span>
+                          <span className="text-xs text-muted-foreground">
+                            {roleMeta[r].description}
+                          </span>
+                        </DropdownMenuItem>
+                      ))
+                    : roleOrder.map((r) => (
+                        <DropdownMenuItem
+                          key={r}
+                          className="flex-col items-start gap-0.5 py-2.5"
+                          onSelect={() => {
+                            setRole(r);
+                            toast.success(`Now browsing as ${roleMeta[r].label}`);
+                          }}
+                        >
+                          <span className="flex w-full items-center gap-2 text-sm font-medium">
+                            {roleMeta[r].label}
+                            {r === role && <Check className="ml-auto size-3.5 text-primary" />}
+                          </span>
+                          <span className="text-xs text-muted-foreground">
+                            {roleMeta[r].description}
+                          </span>
+                        </DropdownMenuItem>
+                      ))}
                 </DropdownMenuContent>
               </DropdownMenu>
               <ThemeToggle />

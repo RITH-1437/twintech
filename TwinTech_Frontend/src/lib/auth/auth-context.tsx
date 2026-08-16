@@ -7,6 +7,7 @@ import type {
   LoginRequest,
   Profile,
   RegisterRequest,
+  ResetPasswordRequest,
   Role,
   User,
 } from "@/types";
@@ -23,6 +24,7 @@ type AuthContextValue = {
   register: (payload: RegisterRequest) => Promise<void>;
   logout: () => Promise<void>;
   forgotPassword: (payload: ForgotPasswordRequest) => Promise<void>;
+  resetPassword: (payload: ResetPasswordRequest) => Promise<void>;
   refresh: () => Promise<void>;
 };
 
@@ -109,6 +111,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await authService.forgotPassword(payload);
   }, []);
 
+  const resetPassword = useCallback(async (payload: ResetPasswordRequest) => {
+    await authService.resetPassword(payload);
+  }, []);
+
   const refresh = useCallback(async () => {
     const result = await authService.refresh();
     setTokenState(result.access_token);
@@ -125,9 +131,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       register,
       logout,
       forgotPassword,
+      resetPassword,
       refresh,
     }),
-    [user, profile, roles, token, status, login, register, logout, forgotPassword, refresh],
+    [
+      user,
+      profile,
+      roles,
+      token,
+      status,
+      login,
+      register,
+      logout,
+      forgotPassword,
+      resetPassword,
+      refresh,
+    ],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
