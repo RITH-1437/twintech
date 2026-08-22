@@ -1,0 +1,393 @@
+@startuml
+
+' ============================================================
+' TwinTech — System Use-Case / Flow Diagram
+' Source-of-truth: audited from actual codebase
+' ============================================================
+
+!theme plain
+skinparam backgroundColor #FAFAFA
+skinparam defaultFontName sans-serif
+skinparam defaultFontSize 11
+
+skinparam usecase {
+  BackgroundColor #FFFFFF
+  BorderColor #4A5568
+  FontSize 10
+  RoundCorner 6
+}
+
+skinparam actor {
+  BackgroundColor #EBF4FF
+  BorderColor #2B6CB0
+  FontSize 11
+  FontStyle bold
+}
+
+skinparam package {
+  BackgroundColor #F7FAFC
+  BorderColor #CBD5E0
+  FontSize 11
+  FontStyle bold
+}
+
+skinparam rectangle {
+  BackgroundColor #F0F4F8
+  BorderColor #718096
+  FontSize 12
+  FontStyle bold
+}
+
+skinparam ArrowColor #4A5568
+skinparam ArrowThickness 1
+
+left to right direction
+
+' ============================================================
+' ACTORS
+' ============================================================
+actor "Guest" as Guest
+actor "Customer" as Customer
+actor "Cashier" as Cashier
+actor "Technician" as Technician
+actor "Manager" as Manager
+actor "Owner" as Owner
+actor "ABA PayWay\n(Gateway)" as PayWay
+
+' ============================================================
+' SYSTEM BOUNDARY
+' ============================================================
+rectangle "TwinTech System" {
+
+  ' ----------------------------------------------------------
+  ' 1. PUBLIC STOREFRONT
+  ' ----------------------------------------------------------
+  package "1. Public Storefront" {
+    usecase "Browse Products" as UC_Browse
+    usecase "Search Products" as UC_Search
+    usecase "View Product Detail" as UC_ViewProd
+    usecase "View Product Reviews" as UC_ViewRev
+    usecase "Browse Services" as UC_Services
+    usecase "Browse Stores" as UC_Stores
+    usecase "Read Blog Posts" as UC_Blog
+    usecase "View Pricing Plans" as UC_Plans
+    usecase "View Categories" as UC_Cats
+  }
+
+  ' ----------------------------------------------------------
+  ' 2. AUTHENTICATION
+  ' ----------------------------------------------------------
+  package "2. Authentication" {
+    usecase "Register Account" as UC_Register
+    usecase "Login (JWT)" as UC_Login
+    usecase "Logout" as UC_Logout
+    usecase "Refresh Token" as UC_Refresh
+    usecase "Forgot Password" as UC_ForgotPwd
+    usecase "Reset Password" as UC_ResetPwd
+    usecase "View Own User Info" as UC_Me
+  }
+
+  ' ----------------------------------------------------------
+  ' 3. CUSTOMER PORTAL
+  ' ----------------------------------------------------------
+  package "3. Customer Portal" {
+    usecase "View Dashboard" as UC_CustDash
+    usecase "Manage Profile & Avatar" as UC_Profile
+    usecase "Manage Wishlist" as UC_Wishlist
+    usecase "Manage Cart" as UC_Cart
+    usecase "Checkout (Place Order)" as UC_Checkout
+    usecase "Apply Coupon" as UC_Coupon
+    usecase "View Own Orders" as UC_MyOrders
+    usecase "Cancel Own Order" as UC_CancelOrder
+    usecase "View Invoice / PDF" as UC_Invoice
+    usecase "View Receipt" as UC_Receipt
+    usecase "Submit Product Review" as UC_Review
+    usecase "Book Appointment" as UC_BookAppt
+    usecase "View Available Slots" as UC_Slots
+    usecase "Cancel Appointment" as UC_CancelAppt
+    usecase "View Own Repair Jobs" as UC_MyRepairs
+    usecase "View Repair Timeline" as UC_Timeline
+    usecase "Approve Repair Quote" as UC_ApproveQuote
+    usecase "View Own Warranties" as UC_MyWarranties
+    usecase "Check Warranty" as UC_CheckWarranty
+    usecase "File Warranty Claim" as UC_FileClaim
+    usecase "View Own Claims" as UC_MyClaims
+    usecase "Create Support Ticket" as UC_CreateTicket
+    usecase "View Own Tickets" as UC_MyTickets
+    usecase "Message on Ticket" as UC_TicketMsg
+    usecase "Reopen Ticket" as UC_ReopenTicket
+    usecase "View Notifications" as UC_Notifs
+    usecase "Mark Notifications Read" as UC_MarkRead
+    usecase "View Own Payments" as UC_MyPayments
+    usecase "Account Settings" as UC_Settings
+  }
+
+  ' ----------------------------------------------------------
+  ' 4. SALES & FRONT-OF-HOUSE  (Cashier+)
+  ' ----------------------------------------------------------
+  package "4. Sales & Front-of-House" {
+    usecase "View All Orders" as UC_AllOrders
+    usecase "Fulfill Order" as UC_Fulfill
+    usecase "View All Payments" as UC_AllPayments
+    usecase "Confirm Payment" as UC_ConfirmPay
+    usecase "Create Payment" as UC_CreatePay
+    usecase "View Invoices" as UC_AllInvoices
+    usecase "Create / Update Invoice" as UC_CreateInvoice
+    usecase "Mark Invoice Paid" as UC_InvoicePaid
+    usecase "Send Invoice Email" as UC_InvoiceEmail
+    usecase "Look Up Customer" as UC_LookupCust
+    usecase "Create Customer" as UC_CreateCust
+    usecase "Update Customer" as UC_UpdateCust
+    usecase "View PayWay Batch Tx" as UC_PaywayTx
+  }
+
+  ' ----------------------------------------------------------
+  ' 5. REPAIR & SERVICE DESK  (Technician+)
+  ' ----------------------------------------------------------
+  package "5. Repair & Service Desk" {
+    usecase "View Appointments" as UC_AllAppts
+    usecase "Confirm Appointment" as UC_ConfirmAppt
+    usecase "Create Repair Job" as UC_CreateRepair
+    usecase "Update Repair Job" as UC_UpdateRepair
+    usecase "Submit Repair Quote" as UC_SubmitQuote
+    usecase "Update Repair Status" as UC_RepairStatus
+    usecase "Complete Repair Job" as UC_CompleteRepair
+    usecase "Log Repair Event" as UC_LogEvent
+    usecase "Manage Repair Parts" as UC_Parts
+    usecase "View Warranties (Staff)" as UC_StaffWarranties
+    usecase "Issue Warranty" as UC_IssueWarranty
+    usecase "Update Warranty" as UC_UpdateWarranty
+    usecase "Process Warranty Claim" as UC_ProcessClaim
+    usecase "View Inventory" as UC_ViewInv
+    usecase "View Stock Units" as UC_ViewStock
+    usecase "View Stock Movements" as UC_ViewMovements
+    usecase "View Support Tickets" as UC_StaffTickets
+    usecase "Resolve Ticket" as UC_ResolveTicket
+    usecase "Close Ticket" as UC_CloseTicket
+  }
+
+  ' ----------------------------------------------------------
+  ' 6. STORE MANAGEMENT  (Manager+)
+  ' ----------------------------------------------------------
+  package "6. Store Management" {
+    usecase "Manage Products\n(Create/Publish)" as UC_ManageProds
+    usecase "Manage Product Images & Specs" as UC_ProdDetails
+    usecase "Moderate Reviews" as UC_ModReviews
+    usecase "Manage Coupons" as UC_ManageCoupons
+    usecase "Refund Order" as UC_RefundOrder
+    usecase "Refund Payment" as UC_RefundPay
+    usecase "Void Invoice" as UC_VoidInvoice
+    usecase "Manage Services\n(Create/Activate)" as UC_ManageServices
+    usecase "Assign Repair to Technician" as UC_AssignRepair
+    usecase "Approve/Reject Warranty Claim" as UC_ClaimDecision
+    usecase "Void Warranty" as UC_VoidWarranty
+    usecase "Assign Support Ticket" as UC_AssignTicket
+    usecase "Manage Inventory Items" as UC_ManageInv
+    usecase "Manage Suppliers" as UC_Suppliers
+    usecase "Manage Purchase Orders" as UC_ManagePO
+    usecase "Manage Warehouses" as UC_Warehouses
+    usecase "View Analytics Summary" as UC_Analytics
+    usecase "Generate & Download Reports" as UC_Reports
+    usecase "Manage Blog Posts" as UC_ManageBlog
+    usecase "Manage Pricing Plans" as UC_ManagePlans
+    usecase "View PayWay Batches" as UC_PaywayBatches
+    usecase "View Coupon Redemptions" as UC_Redemptions
+    usecase "Update Customer Tier" as UC_CustTier
+    usecase "Manage Employees" as UC_ManageEmps
+  }
+
+  ' ----------------------------------------------------------
+  ' 7. OWNER / ADMINISTRATION  (Owner only)
+  ' ----------------------------------------------------------
+  package "7. Owner Administration" {
+    usecase "Manage Categories" as UC_ManageCats
+    usecase "Manage Stores" as UC_ManageStores
+    usecase "Create Employees" as UC_CreateEmps
+    usecase "Assign / Revoke User Roles" as UC_ManageRoles
+    usecase "Approve / Cancel PO" as UC_ApprovePO
+    usecase "Delete Products / Coupons" as UC_Delete
+    usecase "Settle PayWay Batch" as UC_Settle
+    usecase "View PayWay Webhooks" as UC_Webhooks
+    usecase "Retry PayWay Webhook" as UC_RetryWebhook
+    usecase "View Audit Logs" as UC_AuditLogs
+    usecase "View User Activity History" as UC_UserHistory
+    usecase "View Entity Change History" as UC_EntityHistory
+  }
+
+  ' ----------------------------------------------------------
+  ' 8. PAYMENT GATEWAY
+  ' ----------------------------------------------------------
+  package "8. Payment Processing" {
+    usecase "Receive PayWay Webhook" as UC_WebhookIn
+    usecase "Update Payment Status" as UC_PayStatus
+    UC_WebhookIn ..> UC_PayStatus : <<include>>
+  }
+
+  ' ----------------------------------------------------------
+  ' KEY INCLUDE / EXTEND RELATIONSHIPS
+  ' ----------------------------------------------------------
+  UC_Register   ..> UC_Login       : <<include>>
+  UC_Refresh    ..> UC_Login       : <<extend>>
+  UC_Cart       ..> UC_Login       : <<include>>
+  UC_Checkout   ..> UC_Cart        : <<include>>
+  UC_Coupon     ..> UC_Checkout    : <<extend>>
+  UC_BookAppt   ..> UC_Slots       : <<include>>
+  UC_ApproveQuote ..> UC_MyRepairs : <<include>>
+  UC_FileClaim  ..> UC_CheckWarranty : <<extend>>
+  UC_Invoice    ..> UC_Receipt     : <<extend>>
+  UC_ApprovePO  ..> UC_ManagePO    : <<include>>
+  UC_AssignRepair ..> UC_UpdateRepair : <<include>>
+
+}
+
+' ============================================================
+' ACTOR → USE CASE
+' ============================================================
+
+' Guest
+Guest --> UC_Browse
+Guest --> UC_Search
+Guest --> UC_ViewProd
+Guest --> UC_ViewRev
+Guest --> UC_Services
+Guest --> UC_Stores
+Guest --> UC_Blog
+Guest --> UC_Plans
+Guest --> UC_Cats
+Guest --> UC_Register
+Guest --> UC_Login
+Guest --> UC_ForgotPwd
+Guest --> UC_ResetPwd
+
+' Customer
+Customer --> UC_CustDash
+Customer --> UC_Profile
+Customer --> UC_Logout
+Customer --> UC_Refresh
+Customer --> UC_Me
+Customer --> UC_Wishlist
+Customer --> UC_Cart
+Customer --> UC_Checkout
+Customer --> UC_Coupon
+Customer --> UC_MyOrders
+Customer --> UC_CancelOrder
+Customer --> UC_Invoice
+Customer --> UC_Receipt
+Customer --> UC_Review
+Customer --> UC_BookAppt
+Customer --> UC_Slots
+Customer --> UC_CancelAppt
+Customer --> UC_MyRepairs
+Customer --> UC_Timeline
+Customer --> UC_ApproveQuote
+Customer --> UC_MyWarranties
+Customer --> UC_CheckWarranty
+Customer --> UC_FileClaim
+Customer --> UC_MyClaims
+Customer --> UC_CreateTicket
+Customer --> UC_MyTickets
+Customer --> UC_TicketMsg
+Customer --> UC_ReopenTicket
+Customer --> UC_Notifs
+Customer --> UC_MarkRead
+Customer --> UC_MyPayments
+Customer --> UC_Settings
+
+' Cashier
+Cashier --> UC_AllOrders
+Cashier --> UC_Fulfill
+Cashier --> UC_AllPayments
+Cashier --> UC_ConfirmPay
+Cashier --> UC_CreatePay
+Cashier --> UC_AllInvoices
+Cashier --> UC_CreateInvoice
+Cashier --> UC_InvoicePaid
+Cashier --> UC_InvoiceEmail
+Cashier --> UC_LookupCust
+Cashier --> UC_CreateCust
+Cashier --> UC_UpdateCust
+Cashier --> UC_PaywayTx
+Cashier --> UC_ViewInv
+Cashier --> UC_ViewStock
+Cashier --> UC_ViewMovements
+Cashier --> UC_StaffTickets
+Cashier --> UC_StaffWarranties
+Cashier --> UC_AllAppts
+Cashier --> UC_Logout
+Cashier --> UC_Me
+Cashier --> UC_Profile
+
+' Technician
+Technician --> UC_AllAppts
+Technician --> UC_ConfirmAppt
+Technician --> UC_CreateRepair
+Technician --> UC_UpdateRepair
+Technician --> UC_SubmitQuote
+Technician --> UC_RepairStatus
+Technician --> UC_CompleteRepair
+Technician --> UC_LogEvent
+Technician --> UC_Parts
+Technician --> UC_StaffWarranties
+Technician --> UC_IssueWarranty
+Technician --> UC_UpdateWarranty
+Technician --> UC_ProcessClaim
+Technician --> UC_ViewInv
+Technician --> UC_ViewStock
+Technician --> UC_ViewMovements
+Technician --> UC_StaffTickets
+Technician --> UC_ResolveTicket
+Technician --> UC_CloseTicket
+Technician --> UC_Logout
+Technician --> UC_Me
+Technician --> UC_Profile
+
+' Manager
+Manager --> UC_ManageProds
+Manager --> UC_ProdDetails
+Manager --> UC_ModReviews
+Manager --> UC_ManageCoupons
+Manager --> UC_RefundOrder
+Manager --> UC_RefundPay
+Manager --> UC_VoidInvoice
+Manager --> UC_ManageServices
+Manager --> UC_AssignRepair
+Manager --> UC_ClaimDecision
+Manager --> UC_VoidWarranty
+Manager --> UC_AssignTicket
+Manager --> UC_ManageInv
+Manager --> UC_Suppliers
+Manager --> UC_ManagePO
+Manager --> UC_Warehouses
+Manager --> UC_Analytics
+Manager --> UC_Reports
+Manager --> UC_ManageBlog
+Manager --> UC_ManagePlans
+Manager --> UC_PaywayBatches
+Manager --> UC_Redemptions
+Manager --> UC_CustTier
+Manager --> UC_ManageEmps
+Manager --> UC_Logout
+Manager --> UC_Me
+Manager --> UC_Profile
+
+' Owner
+Owner --> UC_ManageCats
+Owner --> UC_ManageStores
+Owner --> UC_CreateEmps
+Owner --> UC_ManageRoles
+Owner --> UC_ApprovePO
+Owner --> UC_Delete
+Owner --> UC_Settle
+Owner --> UC_Webhooks
+Owner --> UC_RetryWebhook
+Owner --> UC_AuditLogs
+Owner --> UC_UserHistory
+Owner --> UC_EntityHistory
+Owner --> UC_Logout
+Owner --> UC_Me
+Owner --> UC_Profile
+
+' ABA PayWay
+PayWay --> UC_WebhookIn
+
+@enduml
