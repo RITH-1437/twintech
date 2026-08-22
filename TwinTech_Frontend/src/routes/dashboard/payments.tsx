@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { requireAuth } from "@/lib/auth-guards";
 import { CreditCard, Receipt, Wallet } from "lucide-react";
 import { CustomerPage } from "@/components/dash/workspace-page";
 import { StatCard } from "@/components/shared/stat-card";
@@ -7,7 +8,7 @@ import { DataTable, type Column } from "@/components/shared/data-table";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { usePayments } from "@/hooks/queries/use-payments";
-import { currency } from "@/lib/mock-data";
+import { currency } from "@/lib/format";
 import { seo } from "@/lib/seo";
 import type { Payment } from "@/types";
 
@@ -16,6 +17,7 @@ export const Route = createFileRoute("/dashboard/payments")({
     "Payment history — TwinTech",
     "Every TwinTech payment, refund and settlement across ABA PayWay, KHQR and card, with downloadable receipts.",
   ),
+  beforeLoad: () => requireAuth(),
   component: CustomerPayments,
 });
 

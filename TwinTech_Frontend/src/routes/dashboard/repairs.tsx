@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { requireAuth } from "@/lib/auth-guards";
 import { DashShell } from "@/components/dash/dash-shell";
 import { customerNav } from "@/components/dash/nav-config";
 import { PageHeader } from "@/components/shared/page-header";
@@ -7,7 +8,7 @@ import { RepairTimeline } from "@/components/shared/repair-timeline";
 import { DataTable, type Column } from "@/components/shared/data-table";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useMyRepairJobs } from "@/hooks/queries/use-repairs";
-import { currency } from "@/lib/mock-data";
+import { currency } from "@/lib/format";
 import { seo } from "@/lib/seo";
 import type { RepairJob } from "@/types";
 
@@ -16,6 +17,7 @@ export const Route = createFileRoute("/dashboard/repairs")({
     "My repair requests — TwinTech",
     "Follow every TwinTech repair job: diagnostics, quotes, parts status and handover, timestamped end to end.",
   ),
+  beforeLoad: () => requireAuth(),
   component: CustomerRepairs,
 });
 

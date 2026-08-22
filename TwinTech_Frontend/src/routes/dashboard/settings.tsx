@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { requireAuth } from "@/lib/auth-guards";
 import { DashShell } from "@/components/dash/dash-shell";
 import { customerNav } from "@/components/dash/nav-config";
 import { PageHeader } from "@/components/shared/page-header";
@@ -25,6 +26,7 @@ export const Route = createFileRoute("/dashboard/settings")({
     "Account settings — TwinTech",
     "Update your TwinTech profile, delivery address, notification channels and security preferences.",
   ),
+  beforeLoad: () => requireAuth(),
   component: SettingsPage,
 });
 

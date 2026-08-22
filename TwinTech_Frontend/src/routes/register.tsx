@@ -24,6 +24,7 @@ function RegisterPage() {
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const navigate = useNavigate();
   const { register } = useAuth();
   const strength = Math.min(100, password.length * 12 + (/[0-9]/.test(password) ? 16 : 0));
@@ -38,6 +39,7 @@ function RegisterPage() {
 
     setLoading(true);
     setError(null);
+    setFieldErrors({});
     try {
       await register({
         name,
@@ -49,8 +51,17 @@ function RegisterPage() {
       navigate({ to: "/dashboard" });
     } catch (err) {
       if (err instanceof ApiError) {
-        setError(err.message);
-        toast.error(err.message);
+        if (err.status === 422 && err.errors) {
+          const fields: Record<string, string> = {};
+          for (const [field, messages] of Object.entries(err.errors)) {
+            fields[field] = messages[0];
+          }
+          setFieldErrors(fields);
+          toast.error("Please fix the errors below");
+        } else {
+          setError(err.message);
+          toast.error(err.message);
+        }
       } else {
         setError("Unable to create account. Please try again.");
         toast.error("Unable to create account. Please try again.");
@@ -82,16 +93,35 @@ function RegisterPage() {
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="grid gap-2">
             <Label htmlFor="first">First name</Label>
-            <Input id="first" name="first" required placeholder="Sokha" />
+            <Input
+              id="first"
+              name="first"
+              required
+              placeholder="Sokha"
+              className={fieldErrors.name ? "border-destructive" : ""}
+            />
           </div>
           <div className="grid gap-2">
             <Label htmlFor="last">Last name</Label>
             <Input id="last" name="last" required placeholder="Chan" />
           </div>
         </div>
+        {fieldErrors.name && (
+          <p className="text-xs text-destructive">{fieldErrors.name}</p>
+        )}
         <div className="grid gap-2">
           <Label htmlFor="remail">Work email</Label>
-          <Input id="remail" name="remail" type="email" required placeholder="you@store.com" />
+          <Input
+            id="remail"
+            name="remail"
+            type="email"
+            required
+            placeholder="you@store.com"
+            className={fieldErrors.email ? "border-destructive" : ""}
+          />
+          {fieldErrors.email && (
+            <p className="text-xs text-destructive">{fieldErrors.email}</p>
+          )}
         </div>
         <div className="grid gap-2">
           <Label htmlFor="rphone">Mobile number</Label>
@@ -107,7 +137,11 @@ function RegisterPage() {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             placeholder="At least 8 characters"
+            className={fieldErrors.password ? "border-destructive" : ""}
           />
+          {fieldErrors.password && (
+            <p className="text-xs text-destructive">{fieldErrors.password}</p>
+          )}
           <div className="flex items-center gap-3">
             <Progress value={strength} className="h-1.5 flex-1" />
             <span className="text-xs text-muted-foreground">{label}</span>

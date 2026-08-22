@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { requireAuth } from "@/lib/auth-guards";
 import { Heart } from "lucide-react";
 import { CustomerPage } from "@/components/dash/workspace-page";
 import { StatusBadge } from "@/components/shared/status-badge";
@@ -11,6 +12,7 @@ export const Route = createFileRoute("/dashboard/wishlist")({
     "Saved items — TwinTech dashboard",
     "Your saved TwinTech machines and parts with live pricing, stock status and one-tap add to cart.",
   ),
+  beforeLoad: () => requireAuth(),
   component: DashboardWishlist,
 });
 

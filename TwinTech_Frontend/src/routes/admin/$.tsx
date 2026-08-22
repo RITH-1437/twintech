@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { requireAuth } from "@/lib/auth-guards";
 import { Construction } from "lucide-react";
 import { DashShell } from "@/components/dash/dash-shell";
 import { adminNav } from "@/components/dash/nav-config";
@@ -12,6 +13,7 @@ export const Route = createFileRoute("/admin/$")({
     "Module in progress — TwinTech Admin",
     "This TwinTech admin module is not available yet. Return to the operations dashboard.",
   ),
+  beforeLoad: () => requireAuth(),
   component: AdminFallback,
 });
 

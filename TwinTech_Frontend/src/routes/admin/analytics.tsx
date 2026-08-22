@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { requireAuth } from "@/lib/auth-guards";
 import { Activity, DollarSign, ShoppingBag, Users } from "lucide-react";
 import { AdminPage } from "@/components/dash/workspace-page";
 import { StatCard } from "@/components/shared/stat-card";
@@ -10,7 +11,7 @@ import {
   TrendLineChart,
 } from "@/components/shared/charts";
 import { useAnalyticsSummary } from "@/hooks/queries/use-admin";
-import { currency } from "@/lib/mock-data";
+import { currency } from "@/lib/format";
 import { seo } from "@/lib/seo";
 
 export const Route = createFileRoute("/admin/analytics")({
@@ -18,6 +19,7 @@ export const Route = createFileRoute("/admin/analytics")({
     "Analytics — TwinTech Admin",
     "Revenue trends, repair income, channel mix and product performance across every TwinTech branch.",
   ),
+  beforeLoad: () => requireAuth(),
   component: AdminAnalytics,
 });
 

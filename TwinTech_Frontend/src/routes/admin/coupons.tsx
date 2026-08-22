@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { requireAuth } from "@/lib/auth-guards";
 import { BadgePercent, Ticket, TrendingUp } from "lucide-react";
 import { AdminPage } from "@/components/dash/workspace-page";
 import { StatCard } from "@/components/shared/stat-card";
@@ -14,6 +15,7 @@ export const Route = createFileRoute("/admin/coupons")({
     "Coupons — TwinTech Admin",
     "Create and monitor discount codes with redemption caps, expiry dates and live usage tracking.",
   ),
+  beforeLoad: () => requireAuth(),
   component: AdminCoupons,
 });
 

@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { requireAuth } from "@/lib/auth-guards";
 import { Check, Minus, ShieldCheck, Trash2, UserCog, Users } from "lucide-react";
 import { AdminPage } from "@/components/dash/workspace-page";
 import { StatCard } from "@/components/shared/stat-card";
@@ -32,6 +33,7 @@ export const Route = createFileRoute("/admin/roles")({
     "Roles & access — TwinTech Admin",
     "Role-based access control matrix for owners, managers, technicians, cashiers and customers.",
   ),
+  beforeLoad: () => requireAuth(),
   component: AdminRoles,
 });
 

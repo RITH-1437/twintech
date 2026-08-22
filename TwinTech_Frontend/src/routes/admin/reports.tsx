@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { requireAuth } from "@/lib/auth-guards";
 import { Download, FileText, Loader2, Plus } from "lucide-react";
 import { useState } from "react";
 import { AdminPage } from "@/components/dash/workspace-page";
@@ -34,6 +35,7 @@ export const Route = createFileRoute("/admin/reports")({
     "Reports — TwinTech Admin",
     "Schedule and export revenue, inventory valuation, SLA and settlement reports in PDF, CSV or XLSX.",
   ),
+  beforeLoad: () => requireAuth(),
   component: AdminReports,
 });
 

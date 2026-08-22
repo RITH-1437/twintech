@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { requireAuth } from "@/lib/auth-guards";
 import { Boxes, DollarSign, ShoppingBag, Wrench } from "lucide-react";
 import { DashShell } from "@/components/dash/dash-shell";
 import { adminNav } from "@/components/dash/nav-config";
@@ -27,6 +28,7 @@ export const Route = createFileRoute("/admin/")({
     "Admin console — TwinTech Operations",
     "Revenue, inventory health, repair throughput and payment settlement analytics for your TwinTech stores.",
   ),
+  beforeLoad: () => requireAuth(),
   component: AdminDashboard,
 });
 

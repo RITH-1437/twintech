@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { requireAuth } from "@/lib/auth-guards";
 import { MessageSquare, Star, ThumbsUp } from "lucide-react";
 import { AdminPage } from "@/components/dash/workspace-page";
 import { StatCard } from "@/components/shared/stat-card";
@@ -13,6 +14,7 @@ export const Route = createFileRoute("/admin/reviews")({
     "Reviews — TwinTech Admin",
     "Moderate customer product reviews, approve pending feedback and track rating trends per SKU.",
   ),
+  beforeLoad: () => requireAuth(),
   component: AdminReviews,
 });
 

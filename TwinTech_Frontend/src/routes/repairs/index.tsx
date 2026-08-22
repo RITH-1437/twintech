@@ -4,7 +4,6 @@ import { ArrowRight, CalendarDays, Clock, Search, Upload, Wrench } from "lucide-
 import repairBench from "@/assets/repair-bench.jpg";
 import { SiteLayout } from "@/components/site/site-layout";
 import { Section, SectionHeading } from "@/components/shared/section";
-import { RepairTimeline } from "@/components/shared/repair-timeline";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -17,11 +16,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { services, timeline } from "@/lib/mock-data";
 import { useServices } from "@/hooks/queries/use-products";
 import { useCreateRepairJob } from "@/hooks/queries/use-repairs";
 import { useAuth } from "@/lib/auth/auth-context";
 import { ApiError } from "@/lib/api/client";
+import { repairStatusLabel } from "@/lib/format";
 import { seo } from "@/lib/seo";
 import { toast } from "sonner";
 
@@ -42,13 +41,13 @@ function RepairsPage() {
   const createJob = useCreateRepairJob();
   const { user, status: authStatus } = useAuth();
 
-  const displayServices = (catalogue?.length ? catalogue : services).map((s) => ({
+  const displayServices = (catalogue ?? []).map((s) => ({
     id: String(s.id),
     title: s.title,
-    price: "price" in s && typeof s.price === "number" ? s.price : null,
-    turnaround: "turnaround" in s ? s.turnaround : "time" in s ? s.time : null,
-    sla: "sla" in s ? s.sla : null,
-    description: "description" in s ? s.description : "desc" in s ? s.desc : "",
+    price: s.price,
+    turnaround: s.turnaround,
+    sla: s.sla,
+    description: s.description ?? "",
   }));
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -378,9 +377,15 @@ function RepairsPage() {
           </div>
           <div className="surface-panel p-6">
             <h3 className="mb-6 text-sm font-semibold text-foreground">
-              Repair progress · RPR-2481
+              Repair progress
             </h3>
-            <RepairTimeline steps={timeline} />
+            <p className="text-sm text-muted-foreground">
+              Sign in and visit your{' '}
+              <Link to="/dashboard/repairs" className="text-primary hover:underline">
+                repair dashboard
+              </Link>{' '}
+              to track live repair job timelines.
+            </p>
           </div>
         </div>
       </Section>

@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { requireAuth } from "@/lib/auth-guards";
 import { ShieldCheck, UserCog, Users } from "lucide-react";
 import { AdminPage } from "@/components/dash/workspace-page";
 import { StatCard } from "@/components/shared/stat-card";
@@ -15,6 +16,7 @@ export const Route = createFileRoute("/admin/employees")({
     "Employees & roles — TwinTech Admin",
     "Staff directory with role-based permissions, team assignment and account status controls.",
   ),
+  beforeLoad: () => requireAuth(),
   component: AdminEmployees,
 });
 

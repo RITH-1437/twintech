@@ -1,11 +1,15 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { paymentService } from "@/services/payment.service";
-import type { CreatePaymentRequest } from "@/types";
+import { api } from "@/lib/api/client";
+import { ENDPOINTS } from "@/lib/api/endpoints";
+import type { CreatePaymentRequest, Payment, PaywayBatch, PaywayWebhook } from "@/types";
 
 export const paymentKeys = {
   all: ["payments"] as const,
   detail: (id: number) => ["payments", "detail", id] as const,
   byOrder: (orderId: number) => ["payments", "order", orderId] as const,
+  paywayBatches: ["payway", "batches"] as const,
+  paywayWebhooks: ["payway", "webhooks"] as const,
 };
 
 export function usePayments() {
@@ -44,5 +48,19 @@ export function useConfirmPayment() {
   return useMutation({
     mutationFn: (id: number) => paymentService.confirm(id),
     onSuccess: () => qc.invalidateQueries({ queryKey: paymentKeys.all }),
+  });
+}
+
+export function usePaywayBatches() {
+  return useQuery({
+    queryKey: paymentKeys.paywayBatches,
+    queryFn: () => api<PaywayBatch[]>(ENDPOINTS.payway.batches, { auth: true }),
+  });
+}
+
+export function usePaywayWebhooks() {
+  return useQuery({
+    queryKey: paymentKeys.paywayWebhooks,
+    queryFn: () => api<PaywayWebhook[]>(ENDPOINTS.payway.webhooks, { auth: true }),
   });
 }

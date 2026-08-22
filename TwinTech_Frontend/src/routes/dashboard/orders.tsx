@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { requireAuth } from "@/lib/auth-guards";
 import { Package, ShoppingBag, Truck, Wallet } from "lucide-react";
 import { CustomerPage } from "@/components/dash/workspace-page";
 import { StatCard } from "@/components/shared/stat-card";
@@ -7,7 +8,7 @@ import { DataTable, type Column } from "@/components/shared/data-table";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useMyOrders } from "@/hooks/queries/use-cart";
-import { currency } from "@/lib/mock-data";
+import { currency } from "@/lib/format";
 import { seo } from "@/lib/seo";
 import type { Order } from "@/types";
 
@@ -16,6 +17,7 @@ export const Route = createFileRoute("/dashboard/orders")({
     "My orders — TwinTech",
     "Track every TwinTech order: fulfilment status, payment method, delivery estimate and invoices in one place.",
   ),
+  beforeLoad: () => requireAuth(),
   component: CustomerOrders,
 });
 

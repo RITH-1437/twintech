@@ -1,4 +1,5 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { requireAuth } from "@/lib/auth-guards";
 import { ArrowLeft, Download, Mail, ScanLine } from "lucide-react";
 import { CustomerPage } from "@/components/dash/workspace-page";
 import { StatusBadge } from "@/components/shared/status-badge";
@@ -6,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import { usePayment } from "@/hooks/queries/use-payments";
-import { currency, currencyPrecise } from "@/lib/mock-data";
+import { currency, currencyPrecise } from "@/lib/format";
 import { seo } from "@/lib/seo";
 import { toast } from "sonner";
 import { EmptyState } from "@/components/shared/empty-state";
@@ -21,6 +22,7 @@ export const Route = createFileRoute("/dashboard/receipt/$id")({
     if (!Number.isInteger(id) || id <= 0) throw notFound();
     return { id };
   },
+  beforeLoad: () => requireAuth(),
   component: Receipt,
   errorComponent: () => (
     <CustomerPage title="Payment receipt" crumb="Receipt">

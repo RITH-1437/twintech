@@ -3,11 +3,14 @@ import { Clock, Timer, Wrench } from "lucide-react";
 import { AdminPage } from "@/components/dash/workspace-page";
 import { StatCard } from "@/components/shared/stat-card";
 import { StatusBadge } from "@/components/shared/status-badge";
-import { RepairTimeline } from "@/components/shared/repair-timeline";
 import { DataTable, type Column } from "@/components/shared/data-table";
-import { Button } from "@/components/ui/button";
-import { currency, repairJobs, timeline } from "@/lib/mock-data";
+import { Skeleton } from "@/components/ui/skeleton";
+import { ErrorState } from "@/components/shared/error-state";
+import { EmptyState } from "@/components/shared/empty-state";
+import { useAdminRepairJobs } from "@/hooks/queries/use-repairs";
+import { currency, repairStatusLabel } from "@/lib/format";
 import { seo } from "@/lib/seo";
+import type { RepairJob } from "@/types";
 
 export const Route = createFileRoute("/admin/repairs")({
   head: seo(
@@ -17,45 +20,126 @@ export const Route = createFileRoute("/admin/repairs")({
   component: AdminRepairs,
 });
 
-type Row = (typeof repairJobs)[number];
-
-const columns: Column<Row>[] = [
-  { key: "id", header: "Job", render: (r) => <span className="font-medium text-foreground">{r.id}</span> },
-  { key: "customer", header: "Customer", render: (r) => r.customer },
-  { key: "device", header: "Device", render: (r) => <span className="text-muted-foreground">{r.device}</span> },
-  { key: "tech", header: "Technician", render: (r) => r.tech },
-  { key: "priority", header: "Priority", render: (r) => <StatusBadge status={r.priority} /> },
-  { key: "cost", header: "Quote", render: (r) => <span className="tabular-nums">{currency(r.cost)}</span> },
-  { key: "due", header: "Due", render: (r) => <span className="text-muted-foreground">{r.due}</span> },
-  { key: "status", header: "Status", render: (r) => <StatusBadge status={r.status} /> },
+const columns: Column<RepairJob>[] = [
+  {
+    key: "job_number",
+    header: "Job",
+    render: (r) => <span className="font-medium text-foreground">{r.job_number}</span>,
+  },
+  {
+    key: "customer_name",
+    header: "Customer",
+    render: (r) => r.customer_name ?? "—",
+  },
+  {
+    key: "device_label",
+    header: "Device",
+    render: (r) => <span className="text-muted-foreground">{r.device_label}</span>,
+  },
+  {
+    key: "technician_name",
+    header: "Technician",
+    render: (r) => r.technician_name ?? "Unassigned",
+  },
+  {
+    key: "priority",
+    header: "Priority",
+    render: (r) => <StatusBadge status={r.priority} />,
+  },
+  {
+    key: "quote_amount",
+    header: "Quote",
+    render: (r) => (
+      <span className="tabular-nums">
+        {r.quote_amount != null ? currency(r.quote_amount) : "—"}
+      </span>
+    ),
+  },
+  {
+    key: "due_at",
+    header: "Due",
+    render: (r) => (
+      <span className="text-muted-foreground">
+        {r.due_at ? new Date(r.due_at).toLocaleDateString() : "—"}
+      </span>
+    ),
+  },
+  {
+    key: "status",
+    header: "Status",
+    render: (r) => <StatusBadge status={repairStatusLabel[r.status] ?? r.status} />,
+  },
 ];
 
 function AdminRepairs() {
+  const { data: jobs, isLoading, isError, error, refetch } = useAdminRepairJobs();
+
+  const queue = (jobs ?? []).filter((j) => !["completed", "cancelled"].includes(j.status));
+  const awaitingParts = queue.filter((j) => j.status === "awaiting_parts").length;
+  const highPriority = queue.filter((j) => j.priority === "high" || j.priority === "urgent").length;
+
   return (
-    <AdminPage title="Repair jobs" description="Live service desk queue across all branches." actions={<Button>New intake</Button>}>
-      <div className="grid gap-4 sm:grid-cols-3">
-        <StatCard label="Jobs in queue" value="38" delta={-4} hint="6 high priority" icon={Wrench} tone="warning" />
-        <StatCard label="Avg turnaround" value="2.1 days" delta={-12} hint="Target 3 days" icon={Timer} tone="success" />
-        <StatCard label="Awaiting parts" value="7" hint="Longest 4 days" icon={Clock} />
-      </div>
-      <div className="grid gap-5 xl:grid-cols-[1fr_360px] xl:items-start">
-        <DataTable
-          rows={repairJobs}
-          columns={columns}
-          searchKeys={["id", "customer", "device", "tech"]}
-          filter={{
-            label: "Status",
-            key: "status",
-            options: ["Diagnosing", "Awaiting parts", "In repair", "Quality check", "Ready", "Completed"],
-          }}
-          rowKey="id"
-        />
-        <div className="surface-panel p-5">
-          <h2 className="text-sm font-semibold text-foreground">RPR-2481 timeline</h2>
-          <p className="mt-1 mb-5 text-xs text-muted-foreground">MacBook Pro 14 M3 · Vireak S.</p>
-          <RepairTimeline steps={timeline} />
+    <AdminPage
+      title="Repair jobs"
+      description="Live service desk queue across all branches."
+    >
+      {isLoading ? (
+        <div className="grid gap-4 sm:grid-cols-3">
+          {Array.from({ length: 3 }).map((_, i) => (
+            <Skeleton key={i} className="h-28 w-full rounded-2xl" />
+          ))}
         </div>
-      </div>
+      ) : isError ? (
+        <ErrorState
+          code="500"
+          title="Couldn't load repair jobs"
+          detail={error instanceof Error ? error.message : undefined}
+          onRetry={() => void refetch()}
+        />
+      ) : (
+        <>
+          <div className="grid gap-4 sm:grid-cols-3">
+            <StatCard
+              label="Jobs in queue"
+              value={String(queue.length)}
+              hint={`${highPriority} high priority`}
+              icon={Wrench}
+              tone="warning"
+            />
+            <StatCard
+              label="Awaiting parts"
+              value={String(awaitingParts)}
+              icon={Clock}
+            />
+            <StatCard
+              label="Total active"
+              value={String(jobs?.length ?? 0)}
+              hint="All statuses"
+              icon={Timer}
+              tone="success"
+            />
+          </div>
+          {(jobs ?? []).length === 0 ? (
+            <EmptyState
+              icon={Wrench}
+              title="No repair jobs"
+              description="Repair jobs will appear here once customers book repairs."
+            />
+          ) : (
+            <DataTable
+              rows={jobs ?? []}
+              columns={columns}
+              searchKeys={["job_number", "customer_name", "device_label", "technician_name"]}
+              filter={{
+                label: "Status",
+                key: "status",
+                options: ["received", "diagnosing", "awaiting_parts", "in_repair", "quality_check", "ready", "completed"],
+              }}
+              rowKey="id"
+            />
+          )}
+        </>
+      )}
     </AdminPage>
   );
 }

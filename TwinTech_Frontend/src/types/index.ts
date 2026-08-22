@@ -652,9 +652,11 @@ export type CouponValidationRequest = {
 
 export type CouponValidationResult = {
   valid: boolean;
+  coupon_id?: number;
   code: string;
   discount_type: string;
   value: number;
+  discount_amount: number;
   message?: string;
 };
 

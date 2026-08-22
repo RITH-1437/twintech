@@ -1,10 +1,5 @@
-export type Money = number;
-
-export const currency = (v: Money) =>
-  new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(v);
-
-export const currencyPrecise = (v: Money) =>
-  new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(v);
+export { currency, currencyPrecise } from "./format";
+export type { Money } from "./format";
 
 export type Product = {
   id: string;

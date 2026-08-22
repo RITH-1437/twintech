@@ -3,11 +3,14 @@ import { CreditCard, DollarSign, TrendingDown, Wallet } from "lucide-react";
 import { AdminPage } from "@/components/dash/workspace-page";
 import { StatCard } from "@/components/shared/stat-card";
 import { StatusBadge } from "@/components/shared/status-badge";
-import { ChannelPieChart, ChartCard } from "@/components/shared/charts";
 import { DataTable, type Column } from "@/components/shared/data-table";
-import { Button } from "@/components/ui/button";
-import { channelSplit, currency, currencyPrecise, transactions } from "@/lib/mock-data";
+import { Skeleton } from "@/components/ui/skeleton";
+import { ErrorState } from "@/components/shared/error-state";
+import { EmptyState } from "@/components/shared/empty-state";
+import { usePayments } from "@/hooks/queries/use-payments";
+import { currency, currencyPrecise, paymentMethodLabel, paymentStatusLabel } from "@/lib/format";
 import { seo } from "@/lib/seo";
+import type { Payment } from "@/types";
 
 export const Route = createFileRoute("/admin/payments")({
   head: seo(
@@ -17,43 +20,127 @@ export const Route = createFileRoute("/admin/payments")({
   component: AdminPayments,
 });
 
-type Row = (typeof transactions)[number];
-
-const columns: Column<Row>[] = [
-  { key: "id", header: "Reference", render: (r) => <span className="font-mono text-xs font-medium text-foreground">{r.id}</span> },
-  { key: "order", header: "Order", render: (r) => <span className="text-muted-foreground">{r.order}</span> },
-  { key: "channel", header: "Channel", render: (r) => r.channel },
-  { key: "amount", header: "Amount", render: (r) => <span className="tabular-nums">{currency(r.amount)}</span> },
-  { key: "fee", header: "Fee", render: (r) => <span className="tabular-nums text-muted-foreground">{currencyPrecise(r.fee)}</span> },
-  { key: "at", header: "Time", render: (r) => <span className="text-muted-foreground">{r.at}</span> },
-  { key: "status", header: "Status", render: (r) => <StatusBadge status={r.status} /> },
+const columns: Column<Payment>[] = [
+  {
+    key: "tran_id",
+    header: "Reference",
+    render: (r) => <span className="font-mono text-xs font-medium text-foreground">{r.tran_id}</span>,
+  },
+  {
+    key: "order_number",
+    header: "Order",
+    render: (r) => <span className="text-muted-foreground">{r.order_number ?? "—"}</span>,
+  },
+  {
+    key: "method",
+    header: "Channel",
+    render: (r) => paymentMethodLabel[r.method] ?? r.method,
+  },
+  {
+    key: "amount",
+    header: "Amount",
+    render: (r) => <span className="tabular-nums">{currency(r.amount)}</span>,
+  },
+  {
+    key: "fee",
+    header: "Fee",
+    render: (r) => <span className="tabular-nums text-muted-foreground">{currencyPrecise(r.fee)}</span>,
+  },
+  {
+    key: "captured_at",
+    header: "Time",
+    render: (r) => (
+      <span className="text-muted-foreground">
+        {r.captured_at ? new Date(r.captured_at).toLocaleDateString() : "—"}
+      </span>
+    ),
+  },
+  {
+    key: "status",
+    header: "Status",
+    render: (r) => <StatusBadge status={paymentStatusLabel[r.status] ?? r.status} />,
+  },
 ];
 
 function AdminPayments() {
+  const { data: payments, isLoading, isError, error, refetch } = usePayments();
+
+  const settled = (payments ?? []).filter((p) => p.status === "settled");
+  const pending = (payments ?? []).filter((p) => p.status === "pending");
+  const failed = (payments ?? []).filter((p) => p.status === "failed" || p.status === "refunded");
+  const totalFees = settled.reduce((sum, p) => sum + p.fee, 0);
+  const totalSettled = settled.reduce((sum, p) => sum + p.amount, 0);
+  const totalPending = pending.reduce((sum, p) => sum + p.amount, 0);
+
   return (
     <AdminPage
       title="Payments"
       description="Settlement window closes daily at 23:00 ICT."
-      actions={<Button variant="outline">Export ledger</Button>}
     >
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Settled today" value={currency(5555)} delta={12} hint="3 payments" icon={DollarSign} tone="success" />
-        <StatCard label="Pending" value={currency(718)} hint="1 authorisation" icon={Wallet} tone="warning" />
-        <StatCard label="Fees" value={currencyPrecise(62.73)} hint="1% blended" icon={CreditCard} />
-        <StatCard label="Failed / refunded" value="2" delta={-1} hint="Retry sent" icon={TrendingDown} tone="danger" />
-      </div>
-      <div className="grid gap-5 xl:grid-cols-[1fr_360px] xl:items-start">
-        <DataTable
-          rows={transactions}
-          columns={columns}
-          searchKeys={["id", "order", "channel"]}
-          filter={{ label: "Status", key: "status", options: ["Settled", "Pending", "Refunded", "Failed"] }}
-          rowKey="id"
+      {isLoading ? (
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <Skeleton key={i} className="h-28 w-full rounded-2xl" />
+          ))}
+        </div>
+      ) : isError ? (
+        <ErrorState
+          code="500"
+          title="Couldn't load payments"
+          detail={error instanceof Error ? error.message : undefined}
+          onRetry={() => void refetch()}
         />
-        <ChartCard title="Channel mix" description="Share of settled value">
-          <ChannelPieChart data={channelSplit} />
-        </ChartCard>
-      </div>
+      ) : (
+        <>
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <StatCard
+              label="Settled"
+              value={currency(totalSettled)}
+              hint={`${settled.length} payments`}
+              icon={DollarSign}
+              tone="success"
+            />
+            <StatCard
+              label="Pending"
+              value={currency(totalPending)}
+              hint={`${pending.length} authorisations`}
+              icon={Wallet}
+              tone="warning"
+            />
+            <StatCard
+              label="Fees"
+              value={currencyPrecise(totalFees)}
+              hint="Blended rate"
+              icon={CreditCard}
+            />
+            <StatCard
+              label="Failed / refunded"
+              value={String(failed.length)}
+              icon={TrendingDown}
+              tone="danger"
+            />
+          </div>
+          {(payments ?? []).length === 0 ? (
+            <EmptyState
+              icon={CreditCard}
+              title="No payments yet"
+              description="Payment records will appear here once customers place orders."
+            />
+          ) : (
+            <DataTable
+              rows={payments ?? []}
+              columns={columns}
+              searchKeys={["tran_id", "order_number", "method"]}
+              filter={{
+                label: "Status",
+                key: "status",
+                options: ["pending", "settled", "refunded", "failed"],
+              }}
+              rowKey="id"
+            />
+          )}
+        </>
+      )}
     </AdminPage>
   );
 }

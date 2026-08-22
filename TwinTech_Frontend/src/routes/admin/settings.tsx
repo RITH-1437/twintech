@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { requireAuth } from "@/lib/auth-guards";
 import { AdminPage } from "@/components/dash/workspace-page";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -13,6 +14,7 @@ export const Route = createFileRoute("/admin/settings")({
     "Workspace settings — TwinTech Admin",
     "Configure company details, branches, payment channels, tax rules and security policy for TwinTech.",
   ),
+  beforeLoad: () => requireAuth(),
   component: AdminSettings,
 });
 

@@ -1,11 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { requireAuth } from "@/lib/auth-guards";
 import { HeartHandshake, UserPlus, Users } from "lucide-react";
 import { AdminPage } from "@/components/dash/workspace-page";
 import { StatCard } from "@/components/shared/stat-card";
 import { DataTable, type Column } from "@/components/shared/data-table";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { currency } from "@/lib/mock-data";
+import { currency } from "@/lib/format";
 import { useAdminCustomers } from "@/hooks/queries/use-admin";
 import { seo } from "@/lib/seo";
 import type { Customer } from "@/types";
@@ -15,6 +16,7 @@ export const Route = createFileRoute("/admin/customers")({
     "Customers — TwinTech Admin",
     "Customer directory with tiers, lifetime spend, order counts and service history in one record.",
   ),
+  beforeLoad: () => requireAuth(),
   component: AdminCustomers,
 });
 

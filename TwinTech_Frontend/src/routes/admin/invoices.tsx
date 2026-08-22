@@ -1,11 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { requireAuth } from "@/lib/auth-guards";
 import { FileText, Receipt, Undo2 } from "lucide-react";
 import { AdminPage } from "@/components/dash/workspace-page";
 import { StatCard } from "@/components/shared/stat-card";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { DataTable, type Column } from "@/components/shared/data-table";
 import { Button } from "@/components/ui/button";
-import { currency } from "@/lib/mock-data";
+import { currency } from "@/lib/format";
 import { useMyInvoices } from "@/hooks/queries/use-customer";
 import { seo } from "@/lib/seo";
 import type { Invoice } from "@/types";
@@ -15,6 +16,7 @@ export const Route = createFileRoute("/admin/invoices")({
     "Invoicing — TwinTech Admin",
     "Issue, chase and reconcile customer invoices with due dates, credit notes and payment status.",
   ),
+  beforeLoad: () => requireAuth(),
   component: AdminInvoices,
 });
 

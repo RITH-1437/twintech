@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { requireAuth } from "@/lib/auth-guards";
 import { Construction } from "lucide-react";
 import { DashShell } from "@/components/dash/dash-shell";
 import { customerNav } from "@/components/dash/nav-config";
@@ -12,6 +13,7 @@ export const Route = createFileRoute("/dashboard/$")({
     "Page in progress — TwinTech Dashboard",
     "This TwinTech customer dashboard page is not available yet. Return to your overview.",
   ),
+  beforeLoad: () => requireAuth(),
   component: DashboardFallback,
 });
 

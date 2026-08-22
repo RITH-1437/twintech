@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { requireAuth } from "@/lib/auth-guards";
 import { MessageSquare } from "lucide-react";
 import { CustomerPage } from "@/components/dash/workspace-page";
 import { StatCard } from "@/components/shared/stat-card";
@@ -14,6 +15,7 @@ export const Route = createFileRoute("/dashboard/support")({
     "Support tickets — TwinTech",
     "Open, track and reply to TwinTech support tickets across email, phone and live chat channels.",
   ),
+  beforeLoad: () => requireAuth(),
   component: CustomerSupport,
 });
 

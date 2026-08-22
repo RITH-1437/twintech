@@ -1,11 +1,12 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { requireAuth } from "@/lib/auth-guards";
 import { AlertTriangle, PackageSearch, Truck } from "lucide-react";
 import { AdminPage } from "@/components/dash/workspace-page";
 import { StatCard } from "@/components/shared/stat-card";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { DataTable, type Column } from "@/components/shared/data-table";
 import { Button } from "@/components/ui/button";
-import { currency } from "@/lib/mock-data";
+import { currency } from "@/lib/format";
 import { useAdminLowStock } from "@/hooks/queries/use-admin";
 import { seo } from "@/lib/seo";
 import type { InventoryItem } from "@/types";
@@ -15,6 +16,7 @@ export const Route = createFileRoute("/admin/inventory/low-stock")({
     "Low stock — TwinTech Admin",
     "Items at or below their reorder point, ranked by urgency, with one-click purchase order drafting.",
   ),
+  beforeLoad: () => requireAuth(),
   component: LowStock,
 });
 

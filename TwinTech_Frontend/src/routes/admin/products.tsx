@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { requireAuth } from "@/lib/auth-guards";
 import { Boxes, Package, Star, Tag } from "lucide-react";
 import { AdminPage } from "@/components/dash/workspace-page";
 import { StatCard } from "@/components/shared/stat-card";
@@ -24,7 +25,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { currency } from "@/lib/mock-data";
+import { currency } from "@/lib/format";
 import { ApiError, resolveMediaUrl } from "@/lib/api/client";
 import {
   categoriesQueryOptions,
@@ -55,6 +56,7 @@ export const Route = createFileRoute("/admin/products")({
       context.queryClient.ensureQueryData(productsQueryOptions({ per_page: 100 })),
       context.queryClient.ensureQueryData(categoriesQueryOptions()),
     ]),
+  beforeLoad: () => requireAuth(),
   component: AdminProducts,
 });
 

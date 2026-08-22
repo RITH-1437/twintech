@@ -22,6 +22,7 @@ function ForgotPasswordPage() {
   const [sent, setSent] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const { forgotPassword } = useAuth();
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -30,14 +31,24 @@ function ForgotPasswordPage() {
     const email = String(form.get("femail") ?? "");
     setLoading(true);
     setError(null);
+    setFieldErrors({});
     try {
       await forgotPassword({ email });
       setSent(true);
       toast.success("Password reset link sent");
     } catch (err) {
       if (err instanceof ApiError) {
-        setError(err.message);
-        toast.error(err.message);
+        if (err.status === 422 && err.errors) {
+          const fields: Record<string, string> = {};
+          for (const [field, messages] of Object.entries(err.errors)) {
+            fields[field] = messages[0];
+          }
+          setFieldErrors(fields);
+          toast.error("Please fix the errors below");
+        } else {
+          setError(err.message);
+          toast.error(err.message);
+        }
       } else {
         setError("Unable to send reset link. Please try again.");
         toast.error("Unable to send reset link. Please try again.");
@@ -80,7 +91,17 @@ function ForgotPasswordPage() {
           )}
           <div className="grid gap-2">
             <Label htmlFor="femail">Email</Label>
-            <Input id="femail" name="femail" type="email" required placeholder="you@store.com" />
+            <Input
+              id="femail"
+              name="femail"
+              type="email"
+              required
+              placeholder="you@store.com"
+              className={fieldErrors.email ? "border-destructive" : ""}
+            />
+            {fieldErrors.email && (
+              <p className="text-xs text-destructive">{fieldErrors.email}</p>
+            )}
           </div>
           <Button type="submit" size="lg" disabled={loading}>
             {loading && <Loader2 className="animate-spin" />}

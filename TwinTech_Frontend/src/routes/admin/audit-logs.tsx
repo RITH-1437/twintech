@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { requireAuth } from "@/lib/auth-guards";
 import { Activity, ShieldAlert, Users } from "lucide-react";
 import { AdminPage } from "@/components/dash/workspace-page";
 import { StatCard } from "@/components/shared/stat-card";
@@ -13,6 +14,7 @@ export const Route = createFileRoute("/admin/audit-logs")({
     "Audit logs — TwinTech Admin",
     "Signed, immutable record of every staff and system action with actor, target and IP address.",
   ),
+  beforeLoad: () => requireAuth(),
   component: AdminAuditLogs,
 });
 

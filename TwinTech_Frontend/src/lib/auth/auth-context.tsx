@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import { ApiError, getToken } from "@/lib/api/client";
+import { setAuthState } from "@/lib/auth-store";
 import { authService } from "@/services/auth.service";
 import type {
   ForgotPasswordRequest,
@@ -119,6 +120,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const result = await authService.refresh();
     setTokenState(result.access_token);
   }, []);
+
+  // Sync auth state to the external store (used by router beforeLoad guards)
+  useEffect(() => {
+    setAuthState({ status, roles });
+  }, [status, roles]);
 
   const value = useMemo<AuthContextValue>(
     () => ({

@@ -25,6 +25,7 @@ function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const navigate = useNavigate();
   const { login } = useAuth();
 
@@ -32,14 +33,24 @@ function LoginPage() {
     e.preventDefault();
     setLoading(true);
     setError(null);
+    setFieldErrors({});
     try {
       await login({ email, password });
       toast.success("Signed in successfully");
       navigate({ to: "/dashboard" });
     } catch (err) {
       if (err instanceof ApiError) {
-        setError(err.message);
-        toast.error(err.message);
+        if (err.status === 422 && err.errors) {
+          const fields: Record<string, string> = {};
+          for (const [field, messages] of Object.entries(err.errors)) {
+            fields[field] = messages[0];
+          }
+          setFieldErrors(fields);
+          toast.error("Please fix the errors below");
+        } else {
+          setError(err.message);
+          toast.error(err.message);
+        }
       } else {
         setError("Unable to sign in. Please try again.");
         toast.error("Unable to sign in. Please try again.");
@@ -77,7 +88,11 @@ function LoginPage() {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="you@store.com"
+            className={fieldErrors.email ? "border-destructive" : ""}
           />
+          {fieldErrors.email && (
+            <p className="text-xs text-destructive">{fieldErrors.email}</p>
+          )}
         </div>
         <div className="grid gap-2">
           <div className="flex items-center justify-between">
@@ -94,7 +109,7 @@ function LoginPage() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••"
-              className="pr-10"
+              className={`pr-10 ${fieldErrors.password ? "border-destructive" : ""}`}
             />
             <button
               type="button"
@@ -105,6 +120,9 @@ function LoginPage() {
               {show ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
             </button>
           </div>
+          {fieldErrors.password && (
+            <p className="text-xs text-destructive">{fieldErrors.password}</p>
+          )}
         </div>
         <label className="flex cursor-pointer items-center gap-2.5 text-sm text-muted-foreground">
           <Checkbox defaultChecked /> Keep me signed in for 30 days

@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { requireAuth } from "@/lib/auth-guards";
 import { AlertTriangle, Bell, CheckCircle2, Info, XCircle } from "lucide-react";
 import { CustomerPage } from "@/components/dash/workspace-page";
 import { Button } from "@/components/ui/button";
@@ -19,6 +20,7 @@ export const Route = createFileRoute("/dashboard/notifications")({
     "Notifications — TwinTech dashboard",
     "Repair updates, payment confirmations and stock alerts, with per-channel delivery preferences.",
   ),
+  beforeLoad: () => requireAuth(),
   component: CustomerNotifications,
 });
 

@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { requireAuth } from "@/lib/auth-guards";
 import { ShieldAlert, ShieldCheck, Timer } from "lucide-react";
 import { AdminPage } from "@/components/dash/workspace-page";
 import { StatCard } from "@/components/shared/stat-card";
@@ -14,6 +15,7 @@ export const Route = createFileRoute("/admin/warranty")({
     "Warranty claims — TwinTech Admin",
     "Serial-level warranty claim queue with coverage windows, approval status and resolution times.",
   ),
+  beforeLoad: () => requireAuth(),
   component: AdminWarranty,
 });
 

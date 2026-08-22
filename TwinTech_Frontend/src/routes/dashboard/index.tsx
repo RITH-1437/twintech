@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { requireAuth } from "@/lib/auth-guards";
 import { CreditCard, FileText, ShoppingBag, Wrench } from "lucide-react";
 import { DashShell } from "@/components/dash/dash-shell";
 import { customerNav } from "@/components/dash/nav-config";
@@ -17,6 +18,7 @@ export const Route = createFileRoute("/dashboard/")({
     "Customer dashboard — TwinTech",
     "Track your TwinTech orders, active repair jobs, warranties and payment history in one place.",
   ),
+  beforeLoad: () => requireAuth(),
   component: CustomerDashboard,
 });
 

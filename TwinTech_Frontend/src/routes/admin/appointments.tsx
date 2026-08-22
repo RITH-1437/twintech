@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { requireAuth } from "@/lib/auth-guards";
 import { CalendarCheck, CalendarDays, Clock } from "lucide-react";
 import { AdminPage } from "@/components/dash/workspace-page";
 import { StatCard } from "@/components/shared/stat-card";
@@ -13,6 +14,7 @@ export const Route = createFileRoute("/admin/appointments")({
     "Appointments — TwinTech Admin",
     "Branch service calendar with technician assignment, slot capacity and booking confirmations.",
   ),
+  beforeLoad: () => requireAuth(),
   component: AdminAppointments,
 });
 

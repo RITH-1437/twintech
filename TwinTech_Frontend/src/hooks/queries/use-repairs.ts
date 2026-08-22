@@ -16,6 +16,13 @@ export function useMyRepairJobs() {
   });
 }
 
+export function useAdminRepairJobs() {
+  return useQuery({
+    queryKey: repairKeys.all,
+    queryFn: () => repairService.list(),
+  });
+}
+
 export function useRepairJob(jobNumber: string | undefined) {
   return useQuery({
     queryKey: repairKeys.detail(jobNumber ?? ""),

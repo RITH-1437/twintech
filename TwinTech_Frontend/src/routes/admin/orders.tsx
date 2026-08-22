@@ -1,11 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { requireAuth } from "@/lib/auth-guards";
 import { DollarSign, PackageCheck, ShoppingBag, Undo2 } from "lucide-react";
 import { AdminPage } from "@/components/dash/workspace-page";
 import { StatCard } from "@/components/shared/stat-card";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { DataTable, type Column } from "@/components/shared/data-table";
 import { Button } from "@/components/ui/button";
-import { currency } from "@/lib/mock-data";
+import { currency } from "@/lib/format";
 import { useAdminOrders } from "@/hooks/queries/use-admin";
 import { seo } from "@/lib/seo";
 import type { Order } from "@/types";
@@ -15,6 +16,7 @@ export const Route = createFileRoute("/admin/orders")({
     "Orders — TwinTech Admin",
     "Process, fulfil and refund customer orders with payment channel, basket size and branch context.",
   ),
+  beforeLoad: () => requireAuth(),
   component: AdminOrders,
 });
 

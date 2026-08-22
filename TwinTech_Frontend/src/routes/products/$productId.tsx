@@ -30,7 +30,7 @@ import {
   useProduct,
 } from "@/hooks/queries/use-products";
 import { useAuth } from "@/lib/auth/auth-context";
-import { currency } from "@/lib/mock-data";
+import { currency } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 

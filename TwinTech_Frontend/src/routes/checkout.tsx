@@ -13,7 +13,7 @@ import { useCart, useCheckout } from "@/hooks/queries/use-cart";
 import { useCreatePayment } from "@/hooks/queries/use-payments";
 import { useAuth } from "@/lib/auth/auth-context";
 import { ApiError } from "@/lib/api/client";
-import { currencyPrecise } from "@/lib/mock-data";
+import { currencyPrecise } from "@/lib/format";
 import { seo } from "@/lib/seo";
 import { toast } from "sonner";
 

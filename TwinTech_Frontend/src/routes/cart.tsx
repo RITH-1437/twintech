@@ -20,7 +20,9 @@ import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useCart, useRemoveCartItem, useUpdateCartItem } from "@/hooks/queries/use-cart";
 import { useAuth } from "@/lib/auth/auth-context";
-import { currencyPrecise } from "@/lib/mock-data";
+import { currencyPrecise } from "@/lib/format";
+import { ApiError } from "@/lib/api/client";
+import { cartService } from "@/services/cart.service";
 import { seo } from "@/lib/seo";
 import { toast } from "sonner";
 
@@ -35,6 +37,7 @@ export const Route = createFileRoute("/cart")({
 function CartPage() {
   const [coupon, setCoupon] = useState("");
   const [discount, setDiscount] = useState(0);
+  const [couponLoading, setCouponLoading] = useState(false);
   const navigate = useNavigate();
   const { status } = useAuth();
   const { data, isLoading, isError, error, refetch } = useCart();
@@ -225,13 +228,28 @@ function CartPage() {
               </div>
               <form
                 className="flex gap-2"
-                onSubmit={(e) => {
+                onSubmit={async (e) => {
                   e.preventDefault();
-                  if (coupon.trim().toUpperCase() === "TWIN10") {
-                    setDiscount(subtotal * 0.1);
-                    toast.success("Coupon TWIN10 applied — 10% off");
-                  } else {
-                    toast.error("That coupon code isn't valid");
+                  if (!coupon.trim()) return;
+                  setCouponLoading(true);
+                  try {
+                    const result = await cartService.validateCoupon(coupon.trim(), subtotal);
+                    if (result.valid) {
+                      setDiscount(result.discount_amount);
+                      toast.success(`Coupon ${result.code} applied — ${result.discount_type === "percent" ? `${result.value}% off` : `-$${result.value}`}`);
+                    } else {
+                      setDiscount(0);
+                      toast.error(result.message ?? "That coupon code isn't valid");
+                    }
+                  } catch (err) {
+                    setDiscount(0);
+                    if (err instanceof ApiError) {
+                      toast.error(err.message);
+                    } else {
+                      toast.error("That coupon code isn't valid");
+                    }
+                  } finally {
+                    setCouponLoading(false);
                   }
                 }}
               >
@@ -241,8 +259,8 @@ function CartPage() {
                   placeholder="Coupon code"
                   aria-label="Coupon code"
                 />
-                <Button type="submit" variant="outline">
-                  Apply
+                <Button type="submit" variant="outline" disabled={couponLoading}>
+                  {couponLoading ? "Checking…" : "Apply"}
                 </Button>
               </form>
               <Button size="lg" className="w-full" asChild>

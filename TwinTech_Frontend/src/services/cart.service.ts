@@ -1,6 +1,6 @@
 import { api } from "@/lib/api/client";
 import { ENDPOINTS } from "@/lib/api/endpoints";
-import type { CartItem, CartResponse, CartTotals } from "@/types";
+import type { CartItem, CartResponse, CartTotals, CouponValidationResult } from "@/types";
 
 export const cartService = {
   async me(): Promise<CartResponse> {
@@ -35,5 +35,13 @@ export const cartService = {
 
   async clear(cartId: number): Promise<void> {
     await api(ENDPOINTS.carts.clear(cartId), { method: "DELETE", auth: true });
+  },
+
+  async validateCoupon(code: string, amount?: number): Promise<CouponValidationResult> {
+    return api<CouponValidationResult>(ENDPOINTS.coupons.validate, {
+      method: "POST",
+      auth: true,
+      body: { code, amount },
+    });
   },
 };

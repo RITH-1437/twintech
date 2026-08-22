@@ -25,7 +25,7 @@ import {
   categoriesQueryOptions,
   productsQueryOptions,
 } from "@/hooks/queries/use-products";
-import { currency } from "@/lib/mock-data";
+import { currency } from "@/lib/format";
 import { seo } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 import type { Product } from "@/types";

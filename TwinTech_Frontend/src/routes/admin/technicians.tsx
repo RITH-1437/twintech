@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { requireAuth } from "@/lib/auth-guards";
 import { Star, Users, Wrench } from "lucide-react";
 import { AdminPage } from "@/components/dash/workspace-page";
 import { StatCard } from "@/components/shared/stat-card";
@@ -14,6 +15,7 @@ export const Route = createFileRoute("/admin/technicians")({
     "Technicians — TwinTech Admin",
     "Technician workload, completed job counts, customer ratings and availability across service branches.",
   ),
+  beforeLoad: () => requireAuth(),
   component: AdminTechnicians,
 });
 
