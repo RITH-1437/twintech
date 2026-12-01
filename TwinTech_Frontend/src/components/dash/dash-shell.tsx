@@ -92,6 +92,12 @@ export function DashShell({
 
   return (
     <SidebarProvider>
+      <a
+        href="#dash-main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:rounded-lg focus:bg-primary focus:px-4 focus:py-2.5 focus:text-sm focus:font-medium focus:text-primary-foreground focus:shadow-lg"
+      >
+        Skip to main content
+      </a>
       <div className="flex min-h-screen w-full bg-background">
         <GlobalSearch open={open} onOpenChange={setOpen} />
         <DashSidebar groups={groups} footerLabel="Help & support" />
@@ -248,7 +254,7 @@ export function DashShell({
               </DropdownMenu>
             </div>
           </header>
-          <div className="mx-auto w-full max-w-[1400px] space-y-6 p-4 sm:p-6 lg:p-8">
+          <div id="dash-main-content" className="mx-auto w-full max-w-[1400px] space-y-6 p-4 sm:p-6 lg:p-8">
             {allowed ? (
               children
             ) : (
