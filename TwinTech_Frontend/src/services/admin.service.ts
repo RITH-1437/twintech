@@ -3,6 +3,7 @@ import { ENDPOINTS } from "@/lib/api/endpoints";
 import type {
   AnalyticsSummary,
   AuditLog,
+  Coupon,
   Customer,
   Employee,
   InventoryItem,
@@ -13,6 +14,10 @@ import type {
 } from "@/types";
 
 export const adminService = {
+  async coupons(): Promise<Coupon[]> {
+    return api<Coupon[]>(ENDPOINTS.coupons.list, { auth: true });
+  },
+
   async orders(params?: { status?: string; per_page?: number; page?: number }): Promise<Order[]> {
     return api<Order[]>(ENDPOINTS.orders.list, { auth: true, params });
   },

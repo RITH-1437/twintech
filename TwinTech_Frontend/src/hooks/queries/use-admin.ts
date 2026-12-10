@@ -5,6 +5,7 @@ import { adminService } from "@/services/admin.service";
 import type {
   AnalyticsSummary,
   AuditLog,
+  Coupon,
   Customer,
   Employee,
   InventoryItem,
@@ -25,6 +26,7 @@ export const adminKeys = {
   reportTypes: ["admin", "reports", "types"] as const,
   auditLogs: ["admin", "audit-logs"] as const,
   analytics: ["admin", "analytics"] as const,
+  coupons: ["admin", "coupons"] as const,
 };
 
 type PaginatedResult<T> = { data: T[]; meta: PaginationMeta };
@@ -135,5 +137,12 @@ export function useAnalyticsSummary() {
   return useQuery({
     queryKey: adminKeys.analytics,
     queryFn: () => adminService.analyticsSummary(),
+  });
+}
+
+export function useAdminCoupons() {
+  return useQuery({
+    queryKey: adminKeys.coupons,
+    queryFn: () => adminService.coupons(),
   });
 }
