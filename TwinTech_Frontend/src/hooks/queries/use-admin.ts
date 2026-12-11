@@ -12,6 +12,7 @@ import type {
   Order,
   Report,
   ReportType,
+  Supplier,
   WarrantyClaim,
 } from "@/types";
 
@@ -27,6 +28,8 @@ export const adminKeys = {
   auditLogs: ["admin", "audit-logs"] as const,
   analytics: ["admin", "analytics"] as const,
   coupons: ["admin", "coupons"] as const,
+  suppliers: ["admin", "suppliers"] as const,
+  technicians: ["admin", "technicians"] as const,
 };
 
 type PaginatedResult<T> = { data: T[]; meta: PaginationMeta };
@@ -144,5 +147,19 @@ export function useAdminCoupons() {
   return useQuery({
     queryKey: adminKeys.coupons,
     queryFn: () => adminService.coupons(),
+  });
+}
+
+export function useAdminSuppliers(params?: { per_page?: number; page?: number }) {
+  return useQuery({
+    queryKey: [...adminKeys.suppliers, params],
+    queryFn: () => paginated<Supplier>(ENDPOINTS.suppliers.list, params),
+  });
+}
+
+export function useAdminTechnicians() {
+  return useQuery({
+    queryKey: adminKeys.technicians,
+    queryFn: () => apiRaw<Employee[]>(ENDPOINTS.employees.technicians, { auth: true }),
   });
 }
