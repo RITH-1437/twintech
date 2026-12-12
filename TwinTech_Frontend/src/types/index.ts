@@ -431,11 +431,15 @@ export type PurchaseOrder = {
   id: number;
   po_number: string;
   supplier_id: number;
+  supplier_name: string | null;
   raised_by: number | null;
+  raised_by_name: string | null;
   status: string;
   raised_at: string | null;
   eta: string | null;
   total: number;
+  created_at?: string;
+  updated_at?: string;
 };
 
 export type Coupon = {

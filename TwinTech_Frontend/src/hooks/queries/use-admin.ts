@@ -10,6 +10,7 @@ import type {
   Employee,
   InventoryItem,
   Order,
+  PurchaseOrder,
   Report,
   ReportType,
   Supplier,
@@ -30,6 +31,7 @@ export const adminKeys = {
   coupons: ["admin", "coupons"] as const,
   suppliers: ["admin", "suppliers"] as const,
   technicians: ["admin", "technicians"] as const,
+  purchaseOrders: ["admin", "purchase-orders"] as const,
 };
 
 type PaginatedResult<T> = { data: T[]; meta: PaginationMeta };
@@ -161,5 +163,12 @@ export function useAdminTechnicians() {
   return useQuery({
     queryKey: adminKeys.technicians,
     queryFn: () => apiRaw<Employee[]>(ENDPOINTS.employees.technicians, { auth: true }),
+  });
+}
+
+export function useAdminPurchaseOrders() {
+  return useQuery({
+    queryKey: adminKeys.purchaseOrders,
+    queryFn: () => apiRaw<PurchaseOrder[]>(ENDPOINTS.purchaseOrders.list, { auth: true }),
   });
 }
