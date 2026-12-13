@@ -45,7 +45,7 @@ class ProductReviewRepository extends BaseRepository implements ProductReviewRep
     {
         return $this->model->newQuery()
             ->where('status', 'pending')
-            ->with(['product', 'customer'])
+            ->with(['product', 'customer.profile'])
             ->orderBy('created_at', 'asc')
             ->paginate($perPage);
     }

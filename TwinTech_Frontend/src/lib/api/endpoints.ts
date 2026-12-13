@@ -99,6 +99,11 @@ export const ENDPOINTS = {
     validate: "/coupons/validate",
     list: "/coupons",
   },
+  reviews: {
+    pending: "/reviews/pending",
+    approve: (id: number) => `/product-reviews/${id}/approve`,
+    reject: (id: number) => `/product-reviews/${id}/reject`,
+  },
   wishlists: {
     me: "/wishlists/me",
     create: "/wishlists",

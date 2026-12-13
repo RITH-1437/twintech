@@ -9,6 +9,7 @@ class ProductReviewResponseDTO
     public function __construct(
         public int $id,
         public int $productId,
+        public ?string $productName,
         public int $customerId,
         public string $customerName,
         public int $rating,
@@ -24,6 +25,7 @@ class ProductReviewResponseDTO
         return new self(
             id: $review->id,
             productId: $review->product_id,
+            productName: $review->relationLoaded('product') ? $review->product?->name : null,
             customerId: $review->customer_id,
             customerName: $review->customer?->profile?->full_name ?? 'Unknown',
             rating: $review->rating,
@@ -40,6 +42,7 @@ class ProductReviewResponseDTO
         return [
             'id' => $this->id,
             'product_id' => $this->productId,
+            'product_name' => $this->productName,
             'customer_id' => $this->customerId,
             'customer_name' => $this->customerName,
             'rating' => $this->rating,

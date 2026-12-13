@@ -456,11 +456,15 @@ export type Coupon = {
 export type ProductReview = {
   id: number;
   product_id: number;
+  product_name?: string | null;
   customer_id: number;
+  customer_name?: string | null;
   rating: number;
   comment: string | null;
   status: string;
   moderated_by: number | null;
+  created_at?: string;
+  updated_at?: string;
 };
 
 export type SupportTicket = {

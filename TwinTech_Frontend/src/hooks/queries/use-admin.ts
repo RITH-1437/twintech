@@ -10,6 +10,7 @@ import type {
   Employee,
   InventoryItem,
   Order,
+  ProductReview,
   PurchaseOrder,
   Report,
   ReportType,
@@ -32,6 +33,7 @@ export const adminKeys = {
   suppliers: ["admin", "suppliers"] as const,
   technicians: ["admin", "technicians"] as const,
   purchaseOrders: ["admin", "purchase-orders"] as const,
+  reviews: ["admin", "reviews"] as const,
 };
 
 type PaginatedResult<T> = { data: T[]; meta: PaginationMeta };
@@ -170,5 +172,24 @@ export function useAdminPurchaseOrders() {
   return useQuery({
     queryKey: adminKeys.purchaseOrders,
     queryFn: () => apiRaw<PurchaseOrder[]>(ENDPOINTS.purchaseOrders.list, { auth: true }),
+  });
+}
+
+export function useAdminPendingReviews(params?: { per_page?: number; page?: number }) {
+  return useQuery({
+    queryKey: [...adminKeys.reviews, params],
+    queryFn: () => adminService.pendingReviews(params),
+  });
+}
+
+export function useModerateReview() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ id, action }: { id: number; action: "approve" | "reject" }) =>
+      adminService.moderateReview(id, action),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: adminKeys.reviews });
+    },
   });
 }

@@ -1,4 +1,4 @@
-import { api } from "@/lib/api/client";
+import { api, apiRaw } from "@/lib/api/client";
 import { ENDPOINTS } from "@/lib/api/endpoints";
 import type {
   AnalyticsSummary,
@@ -8,14 +8,33 @@ import type {
   Employee,
   InventoryItem,
   Order,
+  ProductReview,
   Report,
   ReportType,
   WarrantyClaim,
 } from "@/types";
 
+type PendingReviews = {
+  data: ProductReview[];
+  pagination: { current_page: number; per_page: number; total: number; last_page: number };
+};
+
 export const adminService = {
   async coupons(): Promise<Coupon[]> {
     return api<Coupon[]>(ENDPOINTS.coupons.list, { auth: true });
+  },
+
+  async pendingReviews(params?: { per_page?: number; page?: number }): Promise<PendingReviews> {
+    const envelope = await apiRaw<PendingReviews>(ENDPOINTS.reviews.pending, { auth: true, params });
+
+    return envelope.data;
+  },
+
+  async moderateReview(id: number, action: "approve" | "reject"): Promise<ProductReview> {
+    return api<ProductReview>(
+      action === "approve" ? ENDPOINTS.reviews.approve(id) : ENDPOINTS.reviews.reject(id),
+      { auth: true, method: "PUT" },
+    );
   },
 
   async orders(params?: { status?: string; per_page?: number; page?: number }): Promise<Order[]> {
