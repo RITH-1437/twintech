@@ -5,6 +5,7 @@ import { adminService } from "@/services/admin.service";
 import type {
   AnalyticsSummary,
   AuditLog,
+  Appointment,
   Coupon,
   Customer,
   Employee,
@@ -34,6 +35,7 @@ export const adminKeys = {
   technicians: ["admin", "technicians"] as const,
   purchaseOrders: ["admin", "purchase-orders"] as const,
   reviews: ["admin", "reviews"] as const,
+  appointments: ["admin", "appointments"] as const,
 };
 
 type PaginatedResult<T> = { data: T[]; meta: PaginationMeta };
@@ -190,6 +192,25 @@ export function useModerateReview() {
       adminService.moderateReview(id, action),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: adminKeys.reviews });
+    },
+  });
+}
+
+export function useAdminAppointments() {
+  return useQuery({
+    queryKey: adminKeys.appointments,
+    queryFn: () => adminService.appointments(),
+  });
+}
+
+export function useUpdateAppointment() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ id, action }: { id: number; action: "confirm" | "cancel" }) =>
+      adminService.updateAppointment(id, action),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: adminKeys.appointments });
     },
   });
 }

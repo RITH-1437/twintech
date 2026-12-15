@@ -3,6 +3,7 @@ import { ENDPOINTS } from "@/lib/api/endpoints";
 import type {
   AnalyticsSummary,
   AuditLog,
+  Appointment,
   Coupon,
   Customer,
   Employee,
@@ -22,6 +23,17 @@ type PendingReviews = {
 export const adminService = {
   async coupons(): Promise<Coupon[]> {
     return api<Coupon[]>(ENDPOINTS.coupons.list, { auth: true });
+  },
+
+  async appointments(): Promise<Appointment[]> {
+    return api<Appointment[]>(ENDPOINTS.appointments.list, { auth: true });
+  },
+
+  async updateAppointment(id: number, action: "confirm" | "cancel"): Promise<Appointment> {
+    return api<Appointment>(
+      action === "confirm" ? ENDPOINTS.appointments.confirm(id) : ENDPOINTS.appointments.cancel(id),
+      { auth: true, method: "PUT" },
+    );
   },
 
   async pendingReviews(params?: { per_page?: number; page?: number }): Promise<PendingReviews> {

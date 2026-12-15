@@ -138,6 +138,9 @@ export const ENDPOINTS = {
     me: "/appointments/me",
     availableSlots: "/appointments/available-slots",
     create: "/appointments",
+    list: "/appointments",
+    confirm: (id: number) => `/appointments/${id}/confirm`,
+    cancel: (id: number) => `/appointments/${id}/cancel`,
   },
   warranties: {
     me: "/warranties/me",
