@@ -61,6 +61,9 @@ export const ENDPOINTS = {
   services: {
     list: "/services",
     bySlug: (slug: string) => `/services/${slug}`,
+    byId: (id: number) => `/services/${id}`,
+    activate: (id: number) => `/services/${id}/activate`,
+    deactivate: (id: number) => `/services/${id}/deactivate`,
   },
   carts: {
     me: "/carts/me",
@@ -177,6 +180,8 @@ export const ENDPOINTS = {
   },
   plans: {
     list: "/plans",
+    byId: (id: number) => `/plans/${id}`,
+    feature: (id: number) => `/plans/${id}/feature`,
   },
   reports: {
     list: "/reports",

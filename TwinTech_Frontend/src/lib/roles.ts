@@ -71,6 +71,7 @@ const routePermissions: [string, Permission][] = [
   ["/admin/reports", "insights"],
   ["/admin/orders", "commerce"],
   ["/admin/products", "commerce"],
+  ["/admin/catalogue", "commerce"],
   ["/admin/coupons", "commerce"],
   ["/admin/reviews", "commerce"],
   ["/admin/payments", "payments"],

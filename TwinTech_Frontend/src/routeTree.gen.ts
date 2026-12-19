@@ -56,6 +56,7 @@ import { Route as AdminInvoicesRouteImport } from './routes/admin/invoices'
 import { Route as AdminEmployeesRouteImport } from './routes/admin/employees'
 import { Route as AdminCustomersRouteImport } from './routes/admin/customers'
 import { Route as AdminCouponsRouteImport } from './routes/admin/coupons'
+import { Route as AdminCatalogueRouteImport } from './routes/admin/catalogue'
 import { Route as AdminAuditLogsRouteImport } from './routes/admin/audit-logs'
 import { Route as AdminAppointmentsRouteImport } from './routes/admin/appointments'
 import { Route as AdminAnalyticsRouteImport } from './routes/admin/analytics'
@@ -299,6 +300,11 @@ const AdminCouponsRoute = AdminCouponsRouteImport.update({
   path: '/admin/coupons',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminCatalogueRoute = AdminCatalogueRouteImport.update({
+  id: '/admin/catalogue',
+  path: '/admin/catalogue',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminAuditLogsRoute = AdminAuditLogsRouteImport.update({
   id: '/admin/audit-logs',
   path: '/admin/audit-logs',
@@ -353,6 +359,7 @@ export interface FileRoutesByFullPath {
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/appointments': typeof AdminAppointmentsRoute
   '/admin/audit-logs': typeof AdminAuditLogsRoute
+  '/admin/catalogue': typeof AdminCatalogueRoute
   '/admin/coupons': typeof AdminCouponsRoute
   '/admin/customers': typeof AdminCustomersRoute
   '/admin/employees': typeof AdminEmployeesRoute
@@ -409,6 +416,7 @@ export interface FileRoutesByTo {
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/appointments': typeof AdminAppointmentsRoute
   '/admin/audit-logs': typeof AdminAuditLogsRoute
+  '/admin/catalogue': typeof AdminCatalogueRoute
   '/admin/coupons': typeof AdminCouponsRoute
   '/admin/customers': typeof AdminCustomersRoute
   '/admin/employees': typeof AdminEmployeesRoute
@@ -466,6 +474,7 @@ export interface FileRoutesById {
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/appointments': typeof AdminAppointmentsRoute
   '/admin/audit-logs': typeof AdminAuditLogsRoute
+  '/admin/catalogue': typeof AdminCatalogueRoute
   '/admin/coupons': typeof AdminCouponsRoute
   '/admin/customers': typeof AdminCustomersRoute
   '/admin/employees': typeof AdminEmployeesRoute
@@ -524,6 +533,7 @@ export interface FileRouteTypes {
     | '/admin/analytics'
     | '/admin/appointments'
     | '/admin/audit-logs'
+    | '/admin/catalogue'
     | '/admin/coupons'
     | '/admin/customers'
     | '/admin/employees'
@@ -580,6 +590,7 @@ export interface FileRouteTypes {
     | '/admin/analytics'
     | '/admin/appointments'
     | '/admin/audit-logs'
+    | '/admin/catalogue'
     | '/admin/coupons'
     | '/admin/customers'
     | '/admin/employees'
@@ -636,6 +647,7 @@ export interface FileRouteTypes {
     | '/admin/analytics'
     | '/admin/appointments'
     | '/admin/audit-logs'
+    | '/admin/catalogue'
     | '/admin/coupons'
     | '/admin/customers'
     | '/admin/employees'
@@ -693,6 +705,7 @@ export interface RootRouteChildren {
   AdminAnalyticsRoute: typeof AdminAnalyticsRoute
   AdminAppointmentsRoute: typeof AdminAppointmentsRoute
   AdminAuditLogsRoute: typeof AdminAuditLogsRoute
+  AdminCatalogueRoute: typeof AdminCatalogueRoute
   AdminCouponsRoute: typeof AdminCouponsRoute
   AdminCustomersRoute: typeof AdminCustomersRoute
   AdminEmployeesRoute: typeof AdminEmployeesRoute
@@ -1056,6 +1069,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminCustomersRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/catalogue': {
+      id: '/admin/catalogue'
+      path: '/admin/catalogue'
+      fullPath: '/admin/catalogue'
+      preLoaderRoute: typeof AdminCatalogueRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin/coupons': {
       id: '/admin/coupons'
       path: '/admin/coupons'
@@ -1133,6 +1153,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminAnalyticsRoute: AdminAnalyticsRoute,
   AdminAppointmentsRoute: AdminAppointmentsRoute,
   AdminAuditLogsRoute: AdminAuditLogsRoute,
+  AdminCatalogueRoute: AdminCatalogueRoute,
   AdminCouponsRoute: AdminCouponsRoute,
   AdminCustomersRoute: AdminCustomersRoute,
   AdminEmployeesRoute: AdminEmployeesRoute,

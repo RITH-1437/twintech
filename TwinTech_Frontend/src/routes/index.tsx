@@ -30,7 +30,14 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { faqs, plans, reviews, services } from "@/lib/mock-data";
+import { usePlans } from "@/hooks/queries/use-content";
+import { useServices } from "@/hooks/queries/use-products";
+import {
+  faqs,
+  plans as fallbackPlans,
+  reviews,
+  services as fallbackServices,
+} from "@/lib/mock-data";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/")({
@@ -111,7 +118,82 @@ const reasons = [
   { icon: Headphones, title: "Local support in Khmer & English", body: "Onboarding, data migration and an on-call team in the same timezone as your shop." },
 ];
 
+type ServiceDisplay = {
+  key: string;
+  title: string;
+  price: string;
+  time: string;
+  desc: string;
+};
+
+type PlanDisplay = {
+  key: string;
+  name: string;
+  price: string;
+  tagline: string;
+  features: string[];
+  featured: boolean;
+};
+
+function formatPrice(value: number | string | null): string | null {
+  if (value === null || value === "") return null;
+  const amount = Number(value);
+  if (!Number.isFinite(amount)) return null;
+  return Number.isInteger(amount) ? `$${amount}` : `$${amount.toFixed(2)}`;
+}
+
+const fallbackServiceItems: ServiceDisplay[] = fallbackServices.map((s) => ({
+  key: s.id,
+  title: s.title,
+  price: s.price,
+  time: s.time,
+  desc: s.desc,
+}));
+
+const fallbackPlanItems: PlanDisplay[] = fallbackPlans.map((p) => ({
+  key: p.name,
+  name: p.name,
+  price: `$${p.price}`,
+  tagline: p.tagline,
+  features: p.features,
+  featured: "featured" in p && p.featured === true,
+}));
+
 function LandingPage() {
+  const servicesQuery = useServices();
+  const plansQuery = usePlans();
+
+  const liveServices = (servicesQuery.data ?? []).filter((s) => s.is_active);
+  const serviceItems: ServiceDisplay[] =
+    liveServices.length > 0
+      ? liveServices.slice(0, 4).map((s) => {
+          const price = formatPrice(s.price);
+          return {
+            key: s.slug || `service-${s.id}`,
+            title: s.title,
+            price: price ? `from ${price}` : "Custom quote",
+            time: s.turnaround ?? (s.sla ? `SLA ${s.sla}` : "By appointment"),
+            desc: s.description ?? "Book a diagnostic and we'll confirm the scope before work starts.",
+          };
+        })
+      : fallbackServiceItems;
+
+  const livePlans = plansQuery.data ?? [];
+  const planItems: PlanDisplay[] =
+    livePlans.length > 0
+      ? livePlans.map((p) => ({
+          key: `plan-${p.id}`,
+          name: p.name,
+          price:
+            p.is_free || Number(p.price_monthly) === 0
+              ? "Free"
+              : (formatPrice(p.price_monthly) ?? "Custom"),
+          tagline: p.tagline ?? "Everything your store needs to run on TwinTech.",
+          features: p.features ?? [],
+          featured: p.is_featured,
+        }))
+      : fallbackPlanItems;
+
   return (
     <SiteLayout>
       {/* Hero */}
@@ -215,11 +297,11 @@ function LandingPage() {
               align="left"
               eyebrow="Repair services"
               title="A workshop that never loses a job card"
-              description="Six standard service lines, each with SLA timers, parts reservation and customer-visible progress."
+              description="Core repair services, each with SLA timers, parts reservation and customer-visible progress."
             />
             <div className="mt-8 divide-y divide-border">
-              {services.slice(0, 4).map((s) => (
-                <div key={s.id} className="flex items-start justify-between gap-4 py-4">
+              {serviceItems.map((s) => (
+                <div key={s.key} className="flex items-start justify-between gap-4 py-4">
                   <div className="min-w-0">
                     <h3 className="text-sm font-semibold text-foreground">{s.title}</h3>
                     <p className="mt-1 text-sm text-muted-foreground">{s.desc}</p>
@@ -293,9 +375,9 @@ function LandingPage() {
           description="Monthly per store. No transaction markup on ABA PayWay settlements."
         />
         <div className="mt-14 grid gap-5 lg:grid-cols-3">
-          {plans.map((plan) => (
+          {planItems.map((plan) => (
             <div
-              key={plan.name}
+              key={plan.key}
               className={
                 plan.featured
                   ? "surface-panel relative border-primary/40 p-7 shadow-lg ring-1 ring-primary/20"
@@ -310,9 +392,11 @@ function LandingPage() {
               </h3>
               <p className="mt-3 flex items-baseline gap-1">
                 <span className="text-4xl font-semibold tracking-tight text-foreground">
-                  ${plan.price}
+                  {plan.price}
                 </span>
-                <span className="text-sm text-muted-foreground">/store/month</span>
+                {plan.price !== "Free" && (
+                  <span className="text-sm text-muted-foreground">/store/month</span>
+                )}
               </p>
               <p className="mt-2 text-sm text-muted-foreground">{plan.tagline}</p>
               <Button
